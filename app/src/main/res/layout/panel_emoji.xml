@@ -12,6 +12,36 @@
     android:paddingTop="4dp"
     android:paddingBottom="6dp">
 
+    <!-- Full-workspace header -->
+    <LinearLayout
+        android:id="@+id/emoji_header_row"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="4dp">
+
+        <ImageView
+            android:id="@+id/emoji_back_btn"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_arrow_back"
+            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Back to keyboard" />
+
+        <TextView
+            android:id="@+id/emoji_header_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Emoji"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
     <!-- Material 3 Emoji Category Strip -->
     <HorizontalScrollView
         android:id="@+id/emoji_category_scroll"

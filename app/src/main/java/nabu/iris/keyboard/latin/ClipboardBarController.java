@@ -81,6 +81,7 @@ public final class ClipboardBarController {
 
     private EditText mActiveInput = null;
     private boolean mGifSearchMode = false;
+    private boolean mClipboardSearchMode = false;
 
     public interface OnItemClickListener {
         void onItemClick(String text);
@@ -363,6 +364,7 @@ public final class ClipboardBarController {
 
     public void showKeyboard() {
         mGifSearchMode = false;
+        mClipboardSearchMode = false;
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         applyTheming();
         if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
@@ -385,21 +387,38 @@ public final class ClipboardBarController {
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
         if (mClipboardPanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
             syncWorkspaceHeights(mClipboardPanel);
-            
+
+            mClipboardSearchMode = false;
             mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mAiPanel != null) mAiPanel.setVisibility(View.GONE);
             if (mAiSettingsPanel != null) mAiSettingsPanel.setVisibility(View.GONE);
             if (mEmojiPanel != null) mEmojiPanel.setVisibility(View.GONE);
             if (mGifPanelHelper != null) mGifPanelHelper.hideGifPanel();
             mClipboardPanel.setVisibility(View.VISIBLE);
-            
+            setWorkspaceHeight(mClipboardPanel, fullPanelHeight);
+
             setActiveInput(null);
             highlightToolbarTab("clipboard");
             refresh();
             triggerLayoutRequest();
         }
+    }
+
+    /** Show keys only while entering a clipboard search query. */
+    public void showClipboardSearchMode(EditText searchInput) {
+        if (mClipboardPanel == null || mClipboardPanel.getVisibility() != View.VISIBLE) return;
+        mClipboardSearchMode = true;
+        if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
+        if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
+        syncWorkspaceHeights(mClipboardPanel);
+        setWorkspaceHeight(mClipboardPanel, dpToPx(160));
+        setActiveInput(searchInput);
+        highlightToolbarTab("clipboard");
+        triggerLayoutRequest();
     }
 
     public void showAiCopilot() {
@@ -454,15 +473,18 @@ public final class ClipboardBarController {
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
         if (mEmojiPanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
             syncWorkspaceHeights(mEmojiPanel);
 
             mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mClipboardPanel != null) mClipboardPanel.setVisibility(View.GONE);
             if (mAiPanel != null) mAiPanel.setVisibility(View.GONE);
             if (mAiSettingsPanel != null) mAiSettingsPanel.setVisibility(View.GONE);
             if (mGifPanelHelper != null) mGifPanelHelper.hideGifPanel();
             mEmojiPanel.setVisibility(View.VISIBLE);
+            setWorkspaceHeight(mEmojiPanel, fullPanelHeight);
 
             setActiveInput(null);
             highlightToolbarTab("emoji");
@@ -606,7 +628,7 @@ public final class ClipboardBarController {
     }
 
     public boolean isKeyboardReplacingPanelOpen() {
-        return (mClipboardPanel != null && mClipboardPanel.getVisibility() == View.VISIBLE)
+        return (mClipboardPanel != null && mClipboardPanel.getVisibility() == View.VISIBLE && !mClipboardSearchMode)
             || (mEmojiPanel != null && mEmojiPanel.getVisibility() == View.VISIBLE)
             || (mGifPanel != null && mGifPanel.getVisibility() == View.VISIBLE && !mGifSearchMode);
     }

@@ -33,6 +33,7 @@ public final class EmojiPanelHelper {
     private final ScrollView mEmojiScrollView;
     private final LinearLayout mEmojiItemsContainer;
     private final ImageView mEmojiDeleteBtn;
+    private final ImageView mEmojiBackBtn;
 
     private final TextView mCatSticky;
     private final TextView mCatSmileys;
@@ -62,6 +63,10 @@ public final class EmojiPanelHelper {
         mEmojiScrollView = inputView.findViewById(R.id.emoji_scroll_view);
         mEmojiItemsContainer = inputView.findViewById(R.id.emoji_items_container);
         mEmojiDeleteBtn = inputView.findViewById(R.id.emoji_delete_btn);
+        mEmojiBackBtn = inputView.findViewById(R.id.emoji_back_btn);
+        if (mEmojiBackBtn != null) {
+            mEmojiBackBtn.setOnClickListener(v -> mController.showKeyboard());
+        }
 
         mCatSticky = inputView.findViewById(R.id.emoji_cat_sticky);
         mCatSmileys = inputView.findViewById(R.id.emoji_cat_smileys);
@@ -330,6 +335,9 @@ public final class EmojiPanelHelper {
     public void applyTheming(int accentColor, boolean isDark) {
         if (mEmojiPanel != null) {
             mEmojiPanel.setBackgroundColor(mController.getKeyboardBackgroundColor());
+        }
+        if (mEmojiBackBtn != null) {
+            mEmojiBackBtn.setColorFilter(isDark ? Color.WHITE : 0xFF1D1B20);
         }
 
         styleCategoryChip(mCatSticky, "sticky".equals(mCurrentCategory), accentColor, isDark);

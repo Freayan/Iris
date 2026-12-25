@@ -102,6 +102,7 @@ public final class ClipboardPanelHelper {
 
         if (mSearchInput != null) {
             mController.configureSimulatedInput(mSearchInput);
+            mSearchInput.setOnClickListener(v -> mController.showClipboardSearchMode(mSearchInput));
             mSearchInput.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
