@@ -344,7 +344,7 @@ public final class GifPanelHelper {
                 providerMessage = null;
             } else {
                 SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
-                String provider = prefs.getString("pref_gif_provider", "tenor");
+                String provider = prefs.getString(Settings.PREF_GIF_PROVIDER, "giphy");
                 String giphyKey = prefs.getString("pref_giphy_api_key", "");
                 String klipyKey = prefs.getString("pref_klipy_api_key", "");
                 boolean highQuality = Settings.readGifHighQuality(prefs);

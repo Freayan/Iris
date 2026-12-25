@@ -34,6 +34,7 @@ public final class EmojiPanelHelper {
     private final LinearLayout mEmojiItemsContainer;
     private final ImageView mEmojiDeleteBtn;
     private final ImageView mEmojiBackBtn;
+    private final TextView mEmojiHeaderTitle;
 
     private final TextView mCatSticky;
     private final TextView mCatSmileys;
@@ -64,6 +65,7 @@ public final class EmojiPanelHelper {
         mEmojiItemsContainer = inputView.findViewById(R.id.emoji_items_container);
         mEmojiDeleteBtn = inputView.findViewById(R.id.emoji_delete_btn);
         mEmojiBackBtn = inputView.findViewById(R.id.emoji_back_btn);
+        mEmojiHeaderTitle = inputView.findViewById(R.id.emoji_header_title);
         if (mEmojiBackBtn != null) {
             mEmojiBackBtn.setOnClickListener(v -> mController.showKeyboard());
         }
@@ -338,6 +340,9 @@ public final class EmojiPanelHelper {
         }
         if (mEmojiBackBtn != null) {
             mEmojiBackBtn.setColorFilter(isDark ? Color.WHITE : 0xFF1D1B20);
+        }
+        if (mEmojiHeaderTitle != null) {
+            mEmojiHeaderTitle.setTextColor(isDark ? Color.WHITE : 0xFF1D1B20);
         }
 
         styleCategoryChip(mCatSticky, "sticky".equals(mCurrentCategory), accentColor, isDark);
