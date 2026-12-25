@@ -379,6 +379,8 @@ public final class ClipboardBarController {
     }
 
     public void showClipboard() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readUtilityShowClipboard(prefs)) return;
         ensureClipboardPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();

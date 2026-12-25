@@ -117,7 +117,7 @@
             android:title="GIF Search Provider"
             android:entries="@array/gif_provider_names"
             android:entryValues="@array/gif_provider_values"
-            android:defaultValue="tenor" />
+            android:defaultValue="giphy" />
         <EditTextPreference
             android:key="pref_giphy_api_key"
             android:title="GIPHY API Key (BYOK)"

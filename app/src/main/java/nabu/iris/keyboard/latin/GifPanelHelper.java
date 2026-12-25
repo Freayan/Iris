@@ -595,6 +595,9 @@ public final class GifPanelHelper {
         if (mGifSearchIcon != null) {
             mGifSearchIcon.setColorFilter(accentColor);
         }
+        if (mGifBackBtn != null) {
+            mGifBackBtn.setColorFilter(textColor);
+        }
 
         if (mGifSearchInput != null) {
             mGifSearchInput.setTextColor(textColor);
@@ -611,6 +614,7 @@ public final class GifPanelHelper {
             mGifClearBtn.setTextColor(0xFFFF5252);
         }
 
+        styleReactionChip(mChipRecent, accentColor, isDark);
         styleReactionChip(mChipTrending, accentColor, isDark);
         styleReactionChip(mChipLaugh, accentColor, isDark);
         styleReactionChip(mChipLove, accentColor, isDark);

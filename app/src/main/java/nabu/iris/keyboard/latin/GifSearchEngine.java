@@ -42,7 +42,7 @@ public final class GifSearchEngine {
             return "Tenor's public developer API ended on June 30, 2026. Choose another provider.";
         }
         if ("klipy".equalsIgnoreCase(provider)) {
-            return "KLIPY needs its official API and media-delivery integration. This build's old Tenor-style route has been disabled.";
+            return "KLIPY's official API and media-delivery integration are not implemented in this build yet.";
         }
         if ("giphy".equalsIgnoreCase(provider)
                 && (giphyKey == null || giphyKey.trim().isEmpty())) {

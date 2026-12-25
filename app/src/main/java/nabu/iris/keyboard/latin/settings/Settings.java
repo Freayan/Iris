@@ -192,6 +192,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
                     case PREF_UTILITY_SHOW_KEYS:
                     case PREF_UTILITY_SHOW_CLIPBOARD:
                     case PREF_UTILITY_SHOW_AI:
+                    case PREF_UTILITY_SHOW_EMOJI:
                     case PREF_UTILITY_SHOW_SETTINGS:
                         Log.i(TAG, "Loading restriction: " + key + "=" + appRestrictions.getBoolean(key));
                         prefsEditor.putBoolean(key, appRestrictions.getBoolean(key));
@@ -459,7 +460,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     }
 
     public static String readGifProvider(final SharedPreferences prefs) {
-        return prefs.getString(PREF_GIF_PROVIDER, "tenor");
+        return prefs.getString(PREF_GIF_PROVIDER, "giphy");
     }
 
     public static String readGiphyApiKey(final SharedPreferences prefs) {
