@@ -60,6 +60,32 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="Toolbar features">
+        <SwitchPreference
+            android:key="pref_utility_show_keys"
+            android:title="Show keyboard shortcut"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_clipboard"
+            android:title="Enable clipboard manager"
+            android:summary="Show Clipboard in the toolbar and allow clipboard history."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_ai"
+            android:title="Show AI Copilot shortcut"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_emoji"
+            android:title="Show emoji browser shortcut"
+            android:summary="Independent of the emoji key on the main keyboard."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_settings"
+            android:title="Show settings shortcut"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/utility_toolbar_category">
         <nabu.iris.keyboard.latin.settings.DragReorderDialogPreference
             android:key="pref_utility_button_order"

@@ -80,6 +80,7 @@ public final class ClipboardBarController {
     private TranslationPanelHelper mTranslationPanelHelper;
 
     private EditText mActiveInput = null;
+    private boolean mGifSearchMode = false;
 
     public interface OnItemClickListener {
         void onItemClick(String text);
@@ -361,6 +362,7 @@ public final class ClipboardBarController {
     }
 
     public void showKeyboard() {
+        mGifSearchMode = false;
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         applyTheming();
         if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
@@ -491,26 +493,77 @@ public final class ClipboardBarController {
         }
     }
 
+    /**
+     * Opens GIF browsing as a replacement for the normal keyboard and utility toolbar.
+     * Tapping the search field switches to a compact search state with the keys available.
+     */
     public void showGifPanel() {
         ensureGifPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
         if (mGifPanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
-            syncWorkspaceHeights(mGifPanel);
 
-            mKeyboardView.setVisibility(View.VISIBLE);
+            mGifSearchMode = false;
+            mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mClipboardPanel != null) mClipboardPanel.setVisibility(View.GONE);
             if (mAiPanel != null) mAiPanel.setVisibility(View.GONE);
             if (mAiSettingsPanel != null) mAiSettingsPanel.setVisibility(View.GONE);
             if (mEmojiPanel != null) mEmojiPanel.setVisibility(View.GONE);
-            
             if (mGifPanelHelper != null) {
                 mGifPanelHelper.showGifPanel();
             }
+            setWorkspaceHeight(mGifPanel, fullPanelHeight);
+            setActiveInput(null);
             highlightToolbarTab("gif");
             triggerLayoutRequest();
         }
+    }
+
+    /**
+     * Search fields inside the IME use simulated input. Bring the normal key view back
+     * only while the user is actively entering a GIF query.
+     */
+    public void showGifSearchMode(EditText searchInput) {
+        if (mGifPanel == null || mGifPanel.getVisibility() != View.VISIBLE) return;
+        mGifSearchMode = true;
+        if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
+        if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
+        syncWorkspaceHeights(mGifPanel);
+        setActiveInput(searchInput);
+        highlightToolbarTab("gif");
+        triggerLayoutRequest();
+    }
+
+    private int getKeyboardWorkspaceHeight() {
+        int keyboardHeight = 0;
+        if (mKeyboardView != null) {
+            keyboardHeight = Math.max(mKeyboardView.getHeight(), mKeyboardView.getMeasuredHeight());
+            if (keyboardHeight <= 0 && mKeyboardView instanceof nabu.iris.keyboard.keyboard.KeyboardView) {
+                nabu.iris.keyboard.keyboard.KeyboardView keyboard =
+                        (nabu.iris.keyboard.keyboard.KeyboardView) mKeyboardView;
+                if (keyboard.getKeyboard() != null) {
+                    keyboardHeight = keyboard.getKeyboard().mOccupiedHeight
+                            + keyboard.getPaddingTop() + keyboard.getPaddingBottom();
+                }
+            }
+        }
+        if (keyboardHeight <= 0) keyboardHeight = dpToPx(230);
+
+        int toolbarHeight = mUtilityToolbar == null ? 0
+                : Math.max(mUtilityToolbar.getHeight(), mUtilityToolbar.getMeasuredHeight());
+        if (toolbarHeight <= 0 && mUtilityToolbar != null) toolbarHeight = dpToPx(40);
+        return keyboardHeight + toolbarHeight;
+    }
+
+    private void setWorkspaceHeight(View workspace, int height) {
+        if (workspace == null) return;
+        ViewGroup.LayoutParams params = workspace.getLayoutParams();
+        if (params == null) return;
+        params.height = Math.max(dpToPx(160), height);
+        workspace.setLayoutParams(params);
     }
 
     public void hide() {
@@ -534,6 +587,11 @@ public final class ClipboardBarController {
     }
 
     public void checkAndShowClipboardSuggestion() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readUtilityShowClipboard(prefs)) {
+            hideClipboardSuggestion();
+            return;
+        }
         if (mSuggestionHelper != null) {
             mSuggestionHelper.checkAndShowClipboardSuggestion();
         }
@@ -547,7 +605,8 @@ public final class ClipboardBarController {
 
     public boolean isKeyboardReplacingPanelOpen() {
         return (mClipboardPanel != null && mClipboardPanel.getVisibility() == View.VISIBLE)
-            || (mEmojiPanel != null && mEmojiPanel.getVisibility() == View.VISIBLE);
+            || (mEmojiPanel != null && mEmojiPanel.getVisibility() == View.VISIBLE)
+            || (mGifPanel != null && mGifPanel.getVisibility() == View.VISIBLE && !mGifSearchMode);
     }
 
     public boolean isShown() {
@@ -673,7 +732,7 @@ public final class ClipboardBarController {
         boolean showAi = prefs.getBoolean("pref_ai_enabled", true) && prefs.getBoolean("pref_utility_show_ai", true);
         boolean showGif = prefs.getBoolean("pref_utility_show_gif", true);
         boolean showTranslate = prefs.getBoolean("pref_utility_show_translate", true);
-        boolean showEmoji = prefs.getBoolean(Settings.PREF_SHOW_EMOJI_KEY, true);
+        boolean showEmoji = Settings.readUtilityShowEmoji(prefs);
         boolean showSettings = prefs.getBoolean("pref_utility_show_settings", true);
 
         String orderStr = prefs.getString("pref_utility_button_order", "keys,clipboard,translate,ai,gif,emoji,settings");

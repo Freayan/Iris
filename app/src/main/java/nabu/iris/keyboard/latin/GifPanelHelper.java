@@ -48,11 +48,13 @@ public final class GifPanelHelper {
     private final View mGifPanel;
     private final LinearLayout mGifSearchBarContainer;
     private final ImageView mGifSearchIcon;
+    private final ImageView mGifBackBtn;
     private final EditText mGifSearchInput;
     private final TextView mGifClearBtn;
     private final LinearLayout mGifItemsContainer;
     private final ScrollView mGifScrollView;
 
+    private final TextView mChipRecent;
     private final TextView mChipTrending;
     private final TextView mChipLaugh;
     private final TextView mChipLove;
@@ -85,11 +87,13 @@ public final class GifPanelHelper {
         mGifPanel = inputView.findViewById(R.id.gif_panel);
         mGifSearchBarContainer = inputView.findViewById(R.id.gif_search_bar_container);
         mGifSearchIcon = inputView.findViewById(R.id.gif_search_icon);
+        mGifBackBtn = inputView.findViewById(R.id.gif_back_btn);
         mGifSearchInput = inputView.findViewById(R.id.gif_search_input);
         mGifClearBtn = inputView.findViewById(R.id.gif_clear_btn);
         mGifItemsContainer = inputView.findViewById(R.id.gif_items_container);
         mGifScrollView = inputView.findViewById(R.id.gif_scroll_view);
 
+        mChipRecent = inputView.findViewById(R.id.gif_chip_recent);
         mChipTrending = inputView.findViewById(R.id.gif_chip_trending);
         mChipLaugh = inputView.findViewById(R.id.gif_chip_laugh);
         mChipLove = inputView.findViewById(R.id.gif_chip_love);
@@ -104,6 +108,9 @@ public final class GifPanelHelper {
         }
 
         mController.configureSimulatedInput(mGifSearchInput);
+        if (mGifSearchInput != null) {
+            mGifSearchInput.setOnClickListener(v -> mController.showGifSearchMode(mGifSearchInput));
+        }
 
         setupGifPanelActions();
     }
@@ -119,6 +126,9 @@ public final class GifPanelHelper {
     }
 
     private void setupGifPanelActions() {
+        if (mGifBackBtn != null) {
+            mGifBackBtn.setOnClickListener(v -> mController.showKeyboard());
+        }
         if (mGifClearBtn != null) {
             mGifClearBtn.setOnClickListener(v -> {
                 if (mGifSearchInput != null) {
@@ -160,6 +170,7 @@ public final class GifPanelHelper {
             });
         }
 
+        if (mChipRecent != null) mChipRecent.setOnClickListener(v -> loadGifs("", true));
         if (mChipTrending != null) mChipTrending.setOnClickListener(v -> searchCategory(""));
         if (mChipLaugh != null) mChipLaugh.setOnClickListener(v -> searchCategory("laugh"));
         if (mChipLove != null) mChipLove.setOnClickListener(v -> searchCategory("love"));
@@ -294,7 +305,7 @@ public final class GifPanelHelper {
             if (!supportsGifInsertion()) {
                 Toast.makeText(mContext, "Note: This app does not support direct GIF insertion", Toast.LENGTH_SHORT).show();
             }
-            loadGifs(mGifSearchInput != null ? mGifSearchInput.getText().toString() : "");
+            loadGifs(mGifSearchInput != null ? mGifSearchInput.getText().toString() : "", false);
         }
     }
 
@@ -309,6 +320,10 @@ public final class GifPanelHelper {
     }
 
     private void loadGifs(final String query) {
+        loadGifs(query, false);
+    }
+
+    private void loadGifs(final String query, final boolean isHistoryMode) {
         if (mGifItemsContainer == null) return;
 
         mGifItemsContainer.removeAllViews();
@@ -323,17 +338,20 @@ public final class GifPanelHelper {
 
         new Thread(() -> {
             final List<GifSearchEngine.GifItem> results;
-            boolean isHistoryMode = (query == null || query.trim().isEmpty());
-            
+            final String providerMessage;
             if (isHistoryMode) {
                 results = getGifHistory();
+                providerMessage = null;
             } else {
                 SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
                 String provider = prefs.getString("pref_gif_provider", "tenor");
                 String giphyKey = prefs.getString("pref_giphy_api_key", "");
                 String klipyKey = prefs.getString("pref_klipy_api_key", "");
                 boolean highQuality = Settings.readGifHighQuality(prefs);
-                results = GifSearchEngine.fetchGifs(provider, giphyKey, klipyKey, highQuality, query);
+                providerMessage = GifSearchEngine.getProviderUnavailableMessage(provider, giphyKey, klipyKey);
+                results = providerMessage == null
+                        ? GifSearchEngine.fetchGifs(provider, giphyKey, klipyKey, highQuality, query)
+                        : new ArrayList<>();
             }
 
             mGifSearchHandler.post(() -> {
@@ -342,10 +360,14 @@ public final class GifPanelHelper {
 
                 if (results.isEmpty()) {
                     TextView emptyTv = new TextView(mContext);
-                    if (isHistoryMode) {
-                        emptyTv.setText("No sent GIFs history. Type a search query above to find GIFs.");
+                    if (providerMessage != null) {
+                        emptyTv.setText(providerMessage);
+                    } else if (isHistoryMode) {
+                        emptyTv.setText("No recently used GIFs yet.");
+                    } else if (query == null || query.trim().isEmpty()) {
+                        emptyTv.setText("No trending GIFs are available right now.");
                     } else {
-                        emptyTv.setText("No GIFs found");
+                        emptyTv.setText("No GIFs found. Check your connection or try another search.");
                     }
                     emptyTv.setTextColor(Color.GRAY);
                     emptyTv.setTextSize(14);

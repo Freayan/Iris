@@ -270,6 +270,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mClipboardListener = new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
                 @Override
                 public void onPrimaryClipChanged() {
+                    final android.content.SharedPreferences clipboardPrefs =
+                            nabu.iris.keyboard.compat.PreferenceManagerCompat.getDeviceSharedPreferences(LatinIME.this);
+                    if (!Settings.readUtilityShowClipboard(clipboardPrefs)) {
+                        return;
+                    }
                     android.content.ClipData clip = clipboard.getPrimaryClip();
                     if (clip != null && clip.getItemCount() > 0) {
                         CharSequence text = clip.getItemAt(0).getText();

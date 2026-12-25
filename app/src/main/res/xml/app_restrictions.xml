@@ -30,6 +30,11 @@
         android:restrictionType="bool"
         android:defaultValue="true" />
     <restriction
+        android:key="pref_utility_show_emoji"
+        android:title="Show emoji browser shortcut"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
         android:key="pref_use_on_screen"
         android:title="@string/pref_use_on_screen"
         android:restrictionType="bool"

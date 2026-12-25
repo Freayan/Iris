@@ -28,139 +28,106 @@ public final class GifSearchEngine {
         }
     }
 
-    private static final String TENOR_KEY = "AIzaSyAp4Ie-x-F5nLqwoqvDFrJGI4purWdGIVo";
-    private static final String TENOR_BASE = "https://tenor.googleapis.com/v2";
-    private static final String KLIPY_BASE = "https://api.klipy.com/v2";
+    private static final String GIPHY_BASE = "https://api.giphy.com/v1/gifs";
 
-    public static List<GifItem> fetchGifs(String provider, String giphyKey, String klipyKey, boolean highQuality, String query) {
+    private GifSearchEngine() {}
+
+    /**
+     * Returns a user-facing explanation instead of making unsupported or malformed requests.
+     * Tenor's public developer API was sunset in June 2026. KLIPY now has a separate
+     * API and media-delivery contract; the old Tenor-compatible route is not a valid integration.
+     */
+    public static String getProviderUnavailableMessage(String provider, String giphyKey, String klipyKey) {
+        if ("tenor".equalsIgnoreCase(provider)) {
+            return "Tenor's public developer API ended on June 30, 2026. Choose another provider.";
+        }
+        if ("klipy".equalsIgnoreCase(provider)) {
+            return "KLIPY needs its official API and media-delivery integration. This build's old Tenor-style route has been disabled.";
+        }
+        if ("giphy".equalsIgnoreCase(provider)
+                && (giphyKey == null || giphyKey.trim().isEmpty())) {
+            return "Add your GIPHY API key in Settings to search GIFs.";
+        }
+        if (!"giphy".equalsIgnoreCase(provider)) {
+            return "This GIF provider is not configured.";
+        }
+        return null;
+    }
+
+    public static List<GifItem> fetchGifs(String provider, String giphyKey, String klipyKey,
+            boolean highQuality, String query) {
         List<GifItem> list = new ArrayList<>();
-        try {
-            String urlStr;
-            boolean isSearch = (query != null && !query.trim().isEmpty());
+        if (!"giphy".equalsIgnoreCase(provider) || giphyKey == null || giphyKey.trim().isEmpty()) {
+            return list;
+        }
 
-            if ("giphy".equals(provider)) {
-                String key = (giphyKey != null && !giphyKey.trim().isEmpty()) ? giphyKey : "";
-                if (isSearch) {
-                    urlStr = "https://api.giphy.com/v1/gifs/search?api_key=" + key 
-                            + "&q=" + URLEncoder.encode(query, "UTF-8") 
-                            + "&limit=20&rating=g";
-                } else {
-                    urlStr = "https://api.giphy.com/v1/gifs/trending?api_key=" + key 
-                            + "&limit=20&rating=g";
-                }
-            } else { // tenor or klipy
-                String base = "klipy".equals(provider) ? KLIPY_BASE : TENOR_BASE;
-                String key = TENOR_KEY;
-                if ("klipy".equals(provider)) {
-                    key = (klipyKey != null && !klipyKey.trim().isEmpty()) ? klipyKey : TENOR_KEY;
-                }
-                if (isSearch) {
-                    urlStr = base + "/search?client_key=tenor_android&country=US&q=" 
-                            + URLEncoder.encode(query, "UTF-8")
-                            + "&component=containing_app&ar_range=all&limit=20&media_filter=gif%2Cmp4%2Ctinygif%2Cmediumgif&appversion=andrfbm_2.1.78_374&contentfilter=low&locale=en&key=" 
-                            + key;
-                } else {
-                    urlStr = base + "/featured?client_key=tenor_android&country=US&component=containing_app&ar_range=all&limit=20&media_filter=gif%2Cmp4%2Ctinygif%2Cmediumgif&appversion=andrfbm_2.1.78_374&contentfilter=low&locale=en&key=" 
-                            + key;
-                }
+        HttpURLConnection conn = null;
+        InputStream in = null;
+        try {
+            final boolean isSearch = query != null && !query.trim().isEmpty();
+            String endpoint = isSearch ? "/search" : "/trending";
+            String urlStr = GIPHY_BASE + endpoint
+                    + "?api_key=" + URLEncoder.encode(giphyKey.trim(), "UTF-8")
+                    + "&limit=24&offset=0&rating=g";
+            if (isSearch) {
+                urlStr += "&q=" + URLEncoder.encode(query.trim(), "UTF-8");
             }
 
-            URL url = new URL(urlStr);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
-            conn.setRequestProperty("User-Agent", "com.riffsy.FBMGIFApp/2.1.78/374/en_US (Android 14/34; SptLib/1.4.1; Infinix+X6833B)");
-            
-            // Accept gzip encoding if available
-            conn.setRequestProperty("Accept-Encoding", "gzip");
+            conn.setRequestProperty("Accept", "application/json");
             conn.connect();
 
-            int responseCode = conn.getResponseCode();
-            if (responseCode != 200) {
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 return list;
             }
 
-            InputStream in = conn.getInputStream();
-            if ("gzip".equalsIgnoreCase(conn.getContentEncoding())) {
+            in = conn.getInputStream();
+            String encoding = conn.getContentEncoding();
+            if (encoding != null && "gzip".equalsIgnoreCase(encoding)) {
                 in = new java.util.zip.GZIPInputStream(in);
             }
 
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[2048];
-            int len;
-            while ((len = in.read(buf)) != -1) {
-                out.write(buf, 0, len);
-            }
-            in.close();
-
-            String jsonStr = out.toString("UTF-8");
-            JSONObject root = new JSONObject(jsonStr);
-
-            if ("giphy".equals(provider)) {
-                JSONArray data = root.optJSONArray("data");
-                if (data != null) {
-                    for (int i = 0; i < data.length(); i++) {
-                        JSONObject item = data.getJSONObject(i);
-                        String id = item.optString("id");
-                        JSONObject images = item.optJSONObject("images");
-                        if (images != null) {
-                            JSONObject previewObj = null;
-                            if (highQuality) {
-                                previewObj = images.optJSONObject("fixed_height");
-                            }
-                            if (previewObj == null) {
-                                previewObj = images.optJSONObject("fixed_height_small");
-                            }
-                            if (previewObj == null) {
-                                previewObj = images.optJSONObject("preview_gif");
-                            }
-                            JSONObject originalObj = images.optJSONObject("original");
-
-                            if (previewObj != null && originalObj != null) {
-                                String pUrl = previewObj.optString("url");
-                                String fUrl = originalObj.optString("url");
-                                int w = previewObj.optInt("width", 200);
-                                int h = previewObj.optInt("height", 150);
-                                list.add(new GifItem(id, pUrl, fUrl, w, h));
-                            }
-                        }
-                    }
-                }
-            } else { // tenor / klipy
-                JSONArray results = root.optJSONArray("results");
-                if (results != null) {
-                    for (int i = 0; i < results.length(); i++) {
-                        JSONObject item = results.getJSONObject(i);
-                        String id = item.optString("id");
-                        JSONObject formats = item.optJSONObject("media_formats");
-                        if (formats != null) {
-                            JSONObject previewObj = null;
-                            if (highQuality) {
-                                previewObj = formats.optJSONObject("mediumgif");
-                            }
-                            if (previewObj == null) {
-                                previewObj = formats.optJSONObject("tinygif");
-                            }
-                            JSONObject gifObj = formats.optJSONObject("gif");
-                            if (previewObj != null && gifObj != null) {
-                                String pUrl = previewObj.optString("url");
-                                String fUrl = gifObj.optString("url");
-                                int w = 200;
-                                int h = 150;
-                                JSONArray dims = previewObj.optJSONArray("dims");
-                                if (dims != null && dims.length() >= 2) {
-                                    w = dims.optInt(0, 200);
-                                    h = dims.optInt(1, 150);
-                                }
-                                list.add(new GifItem(id, pUrl, fUrl, w, h));
-                            }
-                        }
-                    }
-                }
+            byte[] buffer = new byte[4096];
+            int length;
+            while ((length = in.read(buffer)) != -1) {
+                out.write(buffer, 0, length);
             }
 
-        } catch (Exception e) {
-            // ignore
+            JSONObject root = new JSONObject(out.toString("UTF-8"));
+            JSONArray data = root.optJSONArray("data");
+            if (data == null) return list;
+
+            for (int i = 0; i < data.length(); i++) {
+                JSONObject item = data.optJSONObject(i);
+                if (item == null) continue;
+                String id = item.optString("id", "");
+                JSONObject images = item.optJSONObject("images");
+                if (images == null) continue;
+
+                JSONObject preview = highQuality
+                        ? images.optJSONObject("fixed_height")
+                        : images.optJSONObject("fixed_height_small");
+                if (preview == null) preview = images.optJSONObject("preview_gif");
+                JSONObject original = images.optJSONObject("original");
+                if (preview == null || original == null) continue;
+
+                String previewUrl = preview.optString("url", "");
+                String fullUrl = original.optString("url", "");
+                if (previewUrl.isEmpty() || fullUrl.isEmpty()) continue;
+
+                list.add(new GifItem(id, previewUrl, fullUrl,
+                        preview.optInt("width", 200), preview.optInt("height", 150)));
+            }
+        } catch (Exception ignored) {
+            // The UI displays an empty/error state; do not log query text or user input.
+        } finally {
+            if (in != null) {
+                try { in.close(); } catch (Exception ignored) {}
+            }
+            if (conn != null) conn.disconnect();
         }
         return list;
     }

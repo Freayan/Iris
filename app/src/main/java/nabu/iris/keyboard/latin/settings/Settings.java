@@ -89,6 +89,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     public static final String PREF_UTILITY_SHOW_KEYS = "pref_utility_show_keys";
     public static final String PREF_UTILITY_SHOW_CLIPBOARD = "pref_utility_show_clipboard";
     public static final String PREF_UTILITY_SHOW_AI = "pref_utility_show_ai";
+    public static final String PREF_UTILITY_SHOW_EMOJI = "pref_utility_show_emoji";
     public static final String PREF_UTILITY_SHOW_SETTINGS = "pref_utility_show_settings";
     public static final String PREF_UTILITY_BUTTON_ORDER = "pref_utility_button_order";
     public static final String PREF_UTILITY_BACKGROUND_COLOR = "pref_utility_background_color";
@@ -548,6 +549,11 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
 
     public static boolean readUtilityShowAi(final SharedPreferences prefs) {
         return prefs.getBoolean(PREF_UTILITY_SHOW_AI, true);
+    }
+
+    public static boolean readUtilityShowEmoji(final SharedPreferences prefs) {
+        return prefs.getBoolean(PREF_UTILITY_SHOW_EMOJI,
+                prefs.getBoolean(PREF_SHOW_EMOJI_KEY, true));
     }
 
     public static boolean readUtilityShowSettings(final SharedPreferences prefs) {
