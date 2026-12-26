@@ -41,3 +41,33 @@ jobs:
           name: iris-mlkit-debug
           path: app/build/outputs/apk/mlkit/debug/*.apk
           if-no-files-found: error
+
+  # Runs only when the pushed commit message contains [prerelease].
+  prerelease:
+    needs: build
+    if: contains(github.event.head_commit.message, '[prerelease]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iris-*-debug
+          merge-multiple: true
+          path: apk
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md << 'NOTES'
+          Preview of the keyboard redesign. Debug builds, **not yet tested on a device**.
+
+          - Full-window GIF, emoji, clipboard, AI and translation modes
+          - Optional features with individual toggles
+          - GIF search needs your own KLIPY or GIPHY API key (the Tenor API has shut down)
+
+          Back up your Iris settings and uninstall the current app before installing.
+          NOTES
+          gh release create "claude-preview-${{ github.run_number }}" apk/*.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --title "Keyboard redesign preview ${{ github.run_number }}" --notes-file notes.md
