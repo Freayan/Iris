@@ -237,18 +237,23 @@ public final class GifPanelHelper {
         String provider = prefs.getString(Settings.PREF_GIF_PROVIDER, "giphy");
         String label;
         String credit;
+        String searchHint;
         if ("klipy".equalsIgnoreCase(provider)) {
             label = "KLIPY";
-            credit = "GIFs provided by KLIPY";
+            credit = "Powered by KLIPY";
+            searchHint = "Search KLIPY";
         } else if ("tenor".equalsIgnoreCase(provider)) {
             label = "TENOR";
             credit = "Tenor's developer API is no longer available";
+            searchHint = "GIF search unavailable";
         } else {
             label = "GIPHY";
             credit = "GIFs provided by GIPHY";
+            searchHint = "Search GIFs";
         }
         if (mGifProviderBtn != null) mGifProviderBtn.setText(label + " ▾");
         if (mGifProviderCredit != null) mGifProviderCredit.setText(credit);
+        if (mGifSearchInput != null) mGifSearchInput.setHint(searchHint);
     }
 
     private void searchCategory(String query) {
@@ -261,7 +266,7 @@ public final class GifPanelHelper {
         loadGifs(query);
     }
 
-    private List<GifSearchEngine.GifItem> getGifHistory() {
+    private List<GifSearchEngine.GifItem> getGifHistory(String selectedProvider) {
         List<GifSearchEngine.GifItem> list = new ArrayList<>();
         try {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
@@ -269,14 +274,16 @@ public final class GifPanelHelper {
             JSONArray array = new JSONArray(jsonStr);
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
+                String itemProvider = obj.optString("provider", "giphy");
+                if (!itemProvider.equalsIgnoreCase(selectedProvider)) continue;
                 list.add(new GifSearchEngine.GifItem(
                     obj.getString("id"),
                     obj.getString("previewUrl"),
                     obj.getString("fullUrl"),
                     obj.optInt("width", 200),
                     obj.optInt("height", 150),
-                    obj.optString("provider", "giphy"),
-                    "klipy".equalsIgnoreCase(obj.optString("provider", "giphy"))
+                    itemProvider,
+                    "klipy".equalsIgnoreCase(itemProvider)
                 ));
             }
         } catch (Exception e) {
@@ -317,7 +324,7 @@ public final class GifPanelHelper {
         }
     }
 
-    private List<GifSearchEngine.GifItem> getGifFavorites() {
+    private List<GifSearchEngine.GifItem> getGifFavorites(String selectedProvider) {
         List<GifSearchEngine.GifItem> items = new ArrayList<>();
         try {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
@@ -326,6 +333,7 @@ public final class GifPanelHelper {
                 JSONObject object = array.optJSONObject(i);
                 if (object == null) continue;
                 String provider = object.optString("provider", "giphy");
+                if (!provider.equalsIgnoreCase(selectedProvider)) continue;
                 String id = object.optString("id", "");
                 String preview = object.optString("previewUrl", "");
                 String full = object.optString("fullUrl", "");
@@ -503,15 +511,15 @@ public final class GifPanelHelper {
         new Thread(() -> {
             final List<GifSearchEngine.GifItem> results;
             final String providerMessage;
+            SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+            String provider = prefs.getString(Settings.PREF_GIF_PROVIDER, "giphy");
             if (isHistoryMode) {
-                results = getGifHistory();
+                results = getGifHistory(provider);
                 providerMessage = null;
             } else if (isFavoritesMode) {
-                results = getGifFavorites();
+                results = getGifFavorites(provider);
                 providerMessage = null;
             } else {
-                SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
-                String provider = prefs.getString(Settings.PREF_GIF_PROVIDER, "giphy");
                 String giphyKey = prefs.getString(Settings.PREF_GIPHY_API_KEY, "");
                 String klipyKey = prefs.getString(Settings.PREF_KLIPY_API_KEY, "");
                 boolean highQuality = Settings.readGifHighQuality(prefs);
