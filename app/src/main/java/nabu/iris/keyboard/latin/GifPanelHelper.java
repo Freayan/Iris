@@ -453,7 +453,7 @@ public final class GifPanelHelper {
         if (mGifPanel != null) {
             mGifPanel.setVisibility(View.VISIBLE);
             if (!supportsGifInsertion()) {
-                Toast.makeText(mContext, "Note: This app does not support direct GIF insertion", Toast.LENGTH_SHORT).show();
+                Toast.makeText(mContext, "This app may receive a GIF link instead of inline media.", Toast.LENGTH_SHORT).show();
             }
             loadGifs(mGifSearchInput != null ? mGifSearchInput.getText().toString() : "", false);
         }
