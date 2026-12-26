@@ -125,8 +125,8 @@
             android:defaultValue="" />
         <EditTextPreference
             android:key="pref_klipy_api_key"
-            android:title="Klipy API Key (BYOK)"
-            android:summary="Enter your custom Klipy API key"
+            android:title="KLIPY App Key (BYOK)"
+            android:summary="Enter the app key issued by the KLIPY Partner Panel. Media is streamed directly and not cached."
             android:defaultValue="" />
         <SwitchPreference
             android:key="pref_gif_high_quality"

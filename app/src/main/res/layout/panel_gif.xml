@@ -85,6 +85,19 @@
             android:gravity="center_vertical">
 
             <TextView
+                android:id="@+id/gif_provider_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:text="GIPHY ▾"
+                android:textSize="11sp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:layout_marginEnd="6dp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
                 android:id="@+id/gif_chip_recent"
                 android:layout_width="wrap_content"
                 android:layout_height="26dp"
@@ -201,6 +214,17 @@
                 android:focusable="true" />
         </LinearLayout>
     </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/gif_provider_credit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="GIFs provided by GIPHY"
+        android:textSize="9sp"
+        android:gravity="end"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="4dp" />
 
     <!-- Grid or List of GIFs -->
     <ScrollView
