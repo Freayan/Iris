@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="Clipboard">
+    <PreferenceCategory android:title="Clipboard manager">
+        <SwitchPreference
+            android:key="pref_utility_show_clipboard"
+            android:title="Clipboard manager"
+            android:summary="Off: nothing new is recorded. Saved clips are kept until you clear them."
+            android:defaultValue="true" />
+        <EditTextPreference
+            android:key="pref_clip_suggestion_timeout"
+            android:title="@string/pref_clip_suggestion_timeout_title"
+            android:summary="@string/pref_clip_suggestion_timeout_summary"
+            android:defaultValue="60"
+            android:inputType="number" />
+    </PreferenceCategory>
+</PreferenceScreen>

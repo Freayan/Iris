@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="Toolbar and features">
+    <PreferenceCategory android:title="Optional features">
+        <SwitchPreference
+            android:key="pref_utility_show_gif"
+            android:title="GIF search"
+            android:summary="Full-window GIF browser. Uses the network only while open."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_clipboard"
+            android:title="Clipboard manager"
+            android:summary="Clipboard history and paste suggestions. Off: nothing new is recorded."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_ai"
+            android:title="AI Copilot"
+            android:summary="Writing tools using the AI provider you configure"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_translate"
+            android:title="Translation"
+            android:summary="Translate inside the keyboard"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_show_emoji_key"
+            android:title="Emoji browser"
+            android:summary="Emoji button in the toolbar"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_emoji_quick_bar"
+            android:title="Emoji quick bar"
+            android:summary="A row of your favourite emoji above the keys"
+            android:defaultValue="false" />
+        <SwitchPreference
+            android:key="pref_utility_show_settings"
+            android:title="Settings shortcut"
+            android:summary="Settings button in the toolbar"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Toolbar">
+        <nabu.iris.keyboard.latin.settings.DragReorderDialogPreference
+            android:key="pref_utility_button_order"
+            android:title="@string/pref_utility_button_order_title"
+            android:defaultValue="keys,clipboard,translate,ai,gif,emoji,settings" />
+        <EditTextPreference
+            android:key="pref_emoji_list"
+            android:title="@string/emoji_list"
+            android:summary="@string/emoji_list_summary"
+            android:defaultValue="❤️,😂,🔥,👍,😊,✨,🙏,🎉,😍,🥺,👏,💯,🤣,😎,🥳,🥰,🤔,💀,🙌,😭,🚀" />
+        <nabu.iris.keyboard.latin.settings.ColorDialogPreference
+            android:key="pref_utility_background_color"
+            android:title="@string/pref_utility_background_color_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

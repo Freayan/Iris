@@ -69,7 +69,7 @@ public final class SettingsFragment extends InputMethodSettingsFragment {
             public boolean onPreferenceClick(Preference preference) {
                 new android.app.AlertDialog.Builder(getActivity())
                         .setTitle(R.string.privacy_policy)
-                        .setMessage("Iris Keyboard respects your privacy. All keystrokes, personal dictionary entries, and soundpacks are processed completely on your device.\n\nOptional cloud AI tools only send the specific prompt you submit when explicitly triggered.")
+                        .setMessage("Iris has no telemetry or analytics, and ordinary typing works offline.\n\nThe network is used only when you use a feature that needs it:\n• GIF search sends your search and your API key to KLIPY or GIPHY, and loads images from them.\n• Translation in an online mode sends the text being translated to that service.\n• AI Copilot sends your request to the provider you set up.\n• The Soundpack Store downloads the packs you choose.")
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
                 return true;

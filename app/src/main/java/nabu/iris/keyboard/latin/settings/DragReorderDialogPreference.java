@@ -101,7 +101,7 @@ public final class DragReorderDialogPreference extends DialogPreference {
         super.onBindDialogView(view);
         final SharedPreferences prefs = getSharedPreferences();
         if (mSwitchKeys != null) {
-            mSwitchKeys.setChecked(prefs.getBoolean("pref_utility_show_keys", true));
+            mSwitchKeys.setChecked(prefs.getBoolean("pref_utility_show_keys", false));
         }
         if (mSwitchClipboard != null) {
             mSwitchClipboard.setChecked(prefs.getBoolean("pref_utility_show_clipboard", true));
@@ -142,6 +142,7 @@ public final class DragReorderDialogPreference extends DialogPreference {
             }
             if (mSwitchAi != null) {
                 editor.putBoolean("pref_utility_show_ai", mSwitchAi.isChecked());
+                if (mSwitchAi.isChecked()) editor.putBoolean("pref_ai_enabled", true);
             }
             if (mSwitchTranslate != null) {
                 editor.putBoolean("pref_utility_show_translate", mSwitchTranslate.isChecked());

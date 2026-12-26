@@ -18,62 +18,76 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="english_ime_settings">
 
-    <PreferenceCategory
-        android:title="General"
-        android:key="category_general">
+    <PreferenceCategory android:title="Keyboard">
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.AppearanceSettingsFragment"
+            android:key="screen_appearance"
+            android:title="Appearance"
+            android:summary="Theme, dynamic colour, AMOLED, height"
+            android:icon="@drawable/ic_settings_palette" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.PersonalizationSettingsFragment"
+            android:key="screen_personalization"
+            android:title="Key style"
+            android:summary="Shapes, sizes, spacing, background image"
+            android:icon="@drawable/ic_settings_brush" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.PreferencesSettingsFragment"
-            android:title="@string/settings_screen_preferences"
-            android:summary="Typing behavior, number row, and gesture controls"
-            android:icon="@drawable/ic_settings_preferences"
-            android:key="screen_preferences" />
+            android:key="screen_preferences"
+            android:title="Typing"
+            android:summary="Capitals, number row, cursor gestures"
+            android:icon="@drawable/ic_settings_preferences" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.KeyPressSettingsFragment"
-            android:title="@string/settings_screen_key_press"
-            android:summary="Audio feedback, mechanical soundpacks, and haptics"
-            android:icon="@drawable/ic_settings_touch"
-            android:key="screen_key_press" />
+            android:key="screen_key_press"
+            android:title="Sounds and haptics"
+            android:summary="Vibration, key sounds, popups"
+            android:icon="@drawable/ic_settings_touch" />
         <Preference
             android:key="soundpack_store"
             android:title="Soundpack Store"
-            android:summary="Download and manage custom mechanical soundpacks"
+            android:summary="Download mechanical keyboard sounds"
             android:icon="@drawable/ic_settings_sound" />
     </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="Design &amp; Layout"
-        android:key="category_design">
+    <PreferenceCategory android:title="Toolbar and features">
         <PreferenceScreen
-            android:fragment="nabu.iris.keyboard.latin.settings.AppearanceSettingsFragment"
-            android:title="@string/settings_screen_appearance"
-            android:summary="Themes, Material You dynamic color, and keyboard height"
-            android:icon="@drawable/ic_settings_palette"
-            android:key="screen_appearance" />
+            android:fragment="nabu.iris.keyboard.latin.settings.FeaturesSettingsFragment"
+            android:key="screen_features"
+            android:title="Toolbar and optional features"
+            android:summary="Choose what appears on your keyboard"
+            android:icon="@drawable/ic_tune" />
         <PreferenceScreen
-            android:fragment="nabu.iris.keyboard.latin.settings.PersonalizationSettingsFragment"
-            android:title="Personalization"
-            android:summary="Key shapes, sizing, spacing, and background imagery"
-            android:icon="@drawable/ic_settings_brush"
-            android:key="screen_personalization" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="Intelligence &amp; Utilities"
-        android:key="category_intelligence">
+            android:fragment="nabu.iris.keyboard.latin.settings.GifSettingsFragment"
+            android:key="screen_gif"
+            android:title="GIF search"
+            android:summary="Providers, API keys, preview quality"
+            android:icon="@drawable/ic_gif" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.ClipboardSettingsFragment"
+            android:key="screen_clipboard"
+            android:title="Clipboard"
+            android:summary="History and paste suggestions"
+            android:icon="@drawable/ic_content_paste" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.AiSettingsFragment"
-            android:title="AI Copilot Studio"
-            android:summary="Ollama, Gemini, custom endpoints, and inline assistance"
-            android:icon="@drawable/ic_ai_copilot"
-            android:key="screen_ai" />
+            android:key="screen_ai"
+            android:title="AI Copilot"
+            android:summary="Ollama, Gemini or a custom endpoint"
+            android:icon="@drawable/ic_ai_copilot" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.TranslationSettingsFragment"
-            android:title="Translation Studio"
-            android:summary="Direct in-keyboard translation and offline ML models"
-            android:icon="@drawable/ic_translate"
-            android:key="screen_translation" />
+            android:key="screen_translation"
+            android:title="Translation"
+            android:summary="Languages, engine, offline models"
+            android:icon="@drawable/ic_translate" />
     </PreferenceCategory>
-
+    <PreferenceCategory android:title="Privacy">
+        <Preference
+            android:title="@string/privacy_policy"
+            android:summary="No telemetry. See what goes online and when."
+            android:icon="@drawable/ic_settings_security"
+            android:key="privacy_policy" />
+    </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/backup_restore_title"
         android:key="backup_restore_category">
@@ -90,18 +104,13 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="About &amp; Privacy"
+        android:title="About"
         android:key="category_about">
         <Preference
             android:title="@string/about_title"
             android:summary="Version, project heritage, and developer information"
             android:icon="@drawable/ic_settings_info"
             android:key="about" />
-        <Preference
-            android:title="@string/privacy_policy"
-            android:summary="Zero telemetry, 100% on-device privacy guarantee"
-            android:icon="@drawable/ic_settings_security"
-            android:key="privacy_policy" />
         <Preference
             android:title="@string/license"
             android:summary="Open source license details"

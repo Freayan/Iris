@@ -66,7 +66,7 @@ Iris is completely tracker-free and does not collect personal analytics. Network
   - Custom **OpenAI-compatible** endpoints (e.g. OpenRouter, DeepSeek, LocalAI)
 - **Mechanical Sound Engine**: Built-in audio synthesizer and downloadable Mechvibes soundpacks (Cherry MX Blue, Brown, Red, Black, Holy Pandas, NK Creams, IBM Model M, Topre, etc.) with custom ZIP import and live scraper.
 - **Layout & Typographic Control**: 55+ keyboard layouts (QWERTY, Dvorak, Colemak, QWERTZ, AZERTY, Arabic, Cyrillic, etc.), 90+ locales, custom key shapes, key size scaling, spacing, height adjustments, and bottom navigation offsets.
-- **GIF & Media Search**: Integrated Tenor, GIPHY, and Klipy GIF browser with custom emoji shortcut management.
+- **GIF Search**: Full-window GIF browser with recents and favourites, using your own KLIPY or GIPHY API key. (Tenor’s API was shut down by Google on 30 June 2026.)
 - **Backup & Restore**: Export and import full keyboard settings and dictionary backups via JSON.
 
 ---

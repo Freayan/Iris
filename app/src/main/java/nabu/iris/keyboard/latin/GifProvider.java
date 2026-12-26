@@ -26,6 +26,10 @@ public final class GifProvider extends ContentProvider {
             throw new FileNotFoundException("Empty file name");
         }
         File file = new File(gifsDir, fileName);
+        // The last path segment is percent-decoded, so reject anything that leaves the cache.
+        if (!"r".equals(mode) || fileName.indexOf('/') >= 0 || !fileName.endsWith(".gif")) {
+            throw new FileNotFoundException("Not a cached GIF");
+        }
         if (file.exists()) {
             return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
         }

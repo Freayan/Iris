@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="GIF search">
+    <PreferenceCategory android:title="Provider">
+        <ListPreference
+            android:key="pref_gif_provider"
+            android:title="Default provider"
+            android:summary="Tenor is gone: Google shut its API down on 30 June 2026"
+            android:entries="@array/gif_provider_names"
+            android:entryValues="@array/gif_provider_values"
+            android:defaultValue="klipy" />
+        <EditTextPreference
+            android:key="pref_klipy_api_key"
+            android:title="KLIPY API key"
+            android:summary="Your own key from klipy.com. Stored only on this device and in its backups."
+            android:defaultValue="" />
+        <EditTextPreference
+            android:key="pref_giphy_api_key"
+            android:title="GIPHY API key"
+            android:summary="Your own key from developers.giphy.com"
+            android:defaultValue="" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Quality">
+        <SwitchPreference
+            android:key="pref_gif_high_quality"
+            android:title="High quality previews"
+            android:summary="Sharper grid previews; uses more data and memory"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -281,7 +281,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     }
 
     public static boolean readSpaceSwipeEnabled(final SharedPreferences prefs) {
-        return prefs.getBoolean(PREF_SPACE_SWIPE, false);
+        return prefs.getBoolean(PREF_SPACE_SWIPE, true);
     }
 
     public static boolean readDeleteSwipeEnabled(final SharedPreferences prefs) {
@@ -539,7 +539,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     }
 
     public static boolean readUtilityShowKeys(final SharedPreferences prefs) {
-        return prefs.getBoolean(PREF_UTILITY_SHOW_KEYS, true);
+        return prefs.getBoolean(PREF_UTILITY_SHOW_KEYS, false);
     }
 
     public static boolean readUtilityShowClipboard(final SharedPreferences prefs) {

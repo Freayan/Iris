@@ -270,6 +270,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mClipboardListener = new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
                 @Override
                 public void onPrimaryClipChanged() {
+                    if (!Features.clipboard(LatinIME.this)) return;
                     android.content.ClipData clip = clipboard.getPrimaryClip();
                     if (clip != null && clip.getItemCount() > 0) {
                         CharSequence text = clip.getItemAt(0).getText();
@@ -527,6 +528,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         }
 
         if (mClipboardBarController != null) {
+            // A different field always starts on the keys.
+            if (!restarting && mClipboardBarController.isShown()) mClipboardBarController.hide();
             mClipboardBarController.applyTheming();
             mClipboardBarController.checkAndShowClipboardSuggestion();
         }
@@ -601,6 +604,27 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mKeyboardSwitcher.requestUpdatingShiftState(getCurrentAutoCapsState(),
                     getCurrentRecapitalizeState());
         }
+    }
+
+    // On Android 13+ the system back gesture is delivered to these methods as well.
+    @Override
+    public boolean onKeyDown(final int keyCode, final KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && isInputViewShown()
+                && mClipboardBarController != null && mClipboardBarController.isShown()) {
+            event.startTracking();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(final int keyCode, final KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && event.isTracking() && !event.isCanceled()
+                && isInputViewShown() && mClipboardBarController != null
+                && mClipboardBarController.handleBack()) {
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
     }
 
     @Override
@@ -738,6 +762,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onMoveCursorPointer(int steps) {
+        if (mClipboardBarController != null && mClipboardBarController.isCapturingInput()) {
+            mClipboardBarController.moveCursor(steps);
+            return;
+        }
         if (mInputLogic.mConnection.hasCursorPosition()) {
             if (TextUtils.getLayoutDirectionFromLocale(getCurrentLayoutLocale()) == View.LAYOUT_DIRECTION_RTL)
                 steps = -steps;
@@ -761,6 +789,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onMoveDeletePointer(int steps) {
+        // Swipe-to-delete must not erase app text while a panel field has the keys.
+        if (mClipboardBarController != null && mClipboardBarController.isCapturingInput()) return;
         if (mInputLogic.mConnection.hasCursorPosition()) {
             steps = mInputLogic.mConnection.getUnicodeSteps(steps, false);
             if (steps == 0) {
@@ -825,7 +855,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                 return;
             }
         }
-        if (codePoint == Constants.CODE_PASTE && mClipboardBarController != null) {
+        if (codePoint == Constants.CODE_PASTE && mClipboardBarController != null
+                && Features.clipboard(this)) {
             if (mClipboardBarController.isShown()) {
                 mClipboardBarController.hide();
             } else {

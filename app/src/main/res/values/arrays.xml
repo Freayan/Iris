@@ -69,12 +69,10 @@
     </string-array>
 
     <string-array name="gif_provider_names">
-        <item>Tenor</item>
         <item>Klipy</item>
         <item>GIPHY</item>
     </string-array>
     <string-array name="gif_provider_values">
-        <item>tenor</item>
         <item>klipy</item>
         <item>giphy</item>
     </string-array>

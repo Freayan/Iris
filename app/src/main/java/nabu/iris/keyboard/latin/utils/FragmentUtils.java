@@ -21,6 +21,9 @@ package nabu.iris.keyboard.latin.utils;
 import java.util.HashSet;
 
 import nabu.iris.keyboard.latin.settings.AiSettingsFragment;
+import nabu.iris.keyboard.latin.settings.ClipboardSettingsFragment;
+import nabu.iris.keyboard.latin.settings.GifSettingsFragment;
+import nabu.iris.keyboard.latin.settings.FeaturesSettingsFragment;
 import nabu.iris.keyboard.latin.settings.TranslationSettingsFragment;
 import nabu.iris.keyboard.latin.settings.AppearanceSettingsFragment;
 import nabu.iris.keyboard.latin.settings.KeyPressSettingsFragment;
@@ -42,6 +45,9 @@ public class FragmentUtils {
         sLatinImeFragments.add(LanguagesSettingsFragment.class.getName());
         sLatinImeFragments.add(SingleLanguageSettingsFragment.class.getName());
         sLatinImeFragments.add(AiSettingsFragment.class.getName());
+        sLatinImeFragments.add(ClipboardSettingsFragment.class.getName());
+        sLatinImeFragments.add(GifSettingsFragment.class.getName());
+        sLatinImeFragments.add(FeaturesSettingsFragment.class.getName());
         sLatinImeFragments.add(TranslationSettingsFragment.class.getName());
         sLatinImeFragments.add(PersonalizationSettingsFragment.class.getName());
     }

@@ -1,195 +1,157 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dedicated Material You 3 GIF Search Panel -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Full-window GIF browser. It replaces the keys; they return only while typing a search. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/gif_panel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:visibility="gone"
-    android:paddingStart="10dp"
-    android:paddingEnd="10dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="8dp">
+    android:visibility="gone">
 
-    <!-- Material 3 Pill Search Bar -->
     <LinearLayout
-        android:id="@+id/gif_search_bar_container"
         android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:orientation="horizontal"
+        android:layout_height="52dp"
         android:gravity="center_vertical"
-        android:paddingStart="10dp"
-        android:paddingEnd="6dp"
-        android:layout_marginBottom="6dp">
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
 
         <ImageView
-            android:id="@+id/gif_search_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:src="@drawable/ic_search"
-            android:scaleType="centerInside"
-            android:contentDescription="Search Icon" />
-
-        <EditText
-            android:id="@+id/gif_search_input"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:hint="Search GIFs"
-            android:textSize="12.5sp"
-            android:singleLine="true"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:background="@null"
-            android:inputType="textNoSuggestions"
-            android:imeOptions="actionSearch"
-            android:cursorVisible="true" />
-
-        <TextView
-            android:id="@+id/gif_clear_btn"
-            android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:text="Clear"
-            android:textSize="10.5sp"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:id="@+id/gif_back_btn"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_back"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:contentDescription="Back to keyboard" />
+
+        <LinearLayout
+            android:id="@+id/gif_search_bar_container"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:id="@+id/gif_search_icon"
+                android:src="@drawable/ic_search"
+                android:contentDescription="@null" />
+
+            <EditText
+                android:id="@+id/gif_search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp"
+                android:textSize="15sp"
+                android:singleLine="true"
+                android:background="@null"
+                android:imeOptions="actionSearch" />
+
+            <ImageView
+                android:id="@+id/gif_clear_btn"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="11dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Clear search" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Material 3 Reaction Search Chips Row -->
-    <HorizontalScrollView
-        android:id="@+id/gif_chips_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:scrollbars="none"
-        android:layout_marginBottom="6dp">
-        <LinearLayout
-            android:id="@+id/gif_chips_container"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/gif_chip_trending"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="🔥 Trending"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_laugh"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="😂 Laugh"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_love"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="❤️ Love"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_clap"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="👏 Clap"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_dance"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="💃 Dance"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_cry"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="😭 Cry"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_party"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="🎉 Party"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <TextView
-                android:id="@+id/gif_chip_wow"
-                android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:text="✨ Wow"
-                android:textSize="11sp"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:clickable="true"
-                android:focusable="true" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <!-- Grid or List of GIFs -->
-    <ScrollView
-        android:id="@+id/gif_scroll_view"
+    <LinearLayout
+        android:id="@+id/gif_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:scrollbars="vertical"
-        android:fillViewport="true">
-        <LinearLayout
-            android:id="@+id/gif_items_container"
+        android:orientation="vertical">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/gif_chips_container"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/gif_banner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
+            android:textSize="12sp"
+            android:visibility="gone"
+            android:text="This app doesn’t accept GIFs. Tap one to copy its link." />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <GridView
+                android:id="@+id/gif_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="6dp"
+                android:clipToPadding="false"
+                android:horizontalSpacing="6dp"
+                android:verticalSpacing="6dp"
+                android:stretchMode="columnWidth"
+                android:numColumns="2" />
+
+            <LinearLayout
+                android:id="@+id/gif_state"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+                <ProgressBar
+                    android:id="@+id/gif_progress"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp" />
+                <TextView
+                    android:id="@+id/gif_state_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/gif_state_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="10dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:gravity="center"
+                    android:textSize="14sp"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/gif_more_progress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
 </LinearLayout>

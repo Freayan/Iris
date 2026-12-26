@@ -105,8 +105,9 @@ public final class AiCopilotManager {
         HttpURLConnection conn = null;
         try {
             String modelName = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-2.5-flash";
-            URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + apiKey);
+            URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent");
             conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestProperty("x-goog-api-key", apiKey); // Not in the URL, so never logged.
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);
@@ -401,8 +402,9 @@ public final class AiCopilotManager {
         HttpURLConnection conn = null;
         try {
             String modelName = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-2.5-flash";
-            URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + apiKey);
+            URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent");
             conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestProperty("x-goog-api-key", apiKey); // Not in the URL, so never logged.
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);

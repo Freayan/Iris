@@ -87,7 +87,8 @@ public final class ClipboardSuggestionHelper {
             isWindowShown = ((LatinIME) mContext).isInputViewShown();
         }
 
-        if (!isWindowShown) {
+        // Disabled clipboard features never read the clipboard.
+        if (!isWindowShown || mController.isShown() || !Features.clipboard(mContext)) {
             mClipboardSuggestionBar.setVisibility(View.GONE);
             return;
         }

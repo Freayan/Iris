@@ -52,61 +52,11 @@
         <SwitchPreference
             android:key="pref_space_swipe"
             android:title="@string/space_swipe"
-            android:defaultValue="false" />
+            android:defaultValue="true" />
         <SwitchPreference
             android:key="pref_delete_swipe"
             android:title="@string/delete_swipe"
             android:defaultValue="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="@string/utility_toolbar_category">
-        <nabu.iris.keyboard.latin.settings.DragReorderDialogPreference
-            android:key="pref_utility_button_order"
-            android:title="@string/pref_utility_button_order_title"
-            android:defaultValue="keys,clipboard,ai,emoji,settings" />
-        <EditTextPreference
-            android:key="pref_emoji_list"
-            android:title="@string/emoji_list"
-            android:summary="@string/emoji_list_summary"
-            android:defaultValue="❤️,😂,🔥,👍,😊,✨,🙏,🎉,😍,🥺,👏,💯,🤣,😎,🥳,🥰,🤔,💀,🙌,😭,🚀" />
-        <nabu.iris.keyboard.latin.settings.ColorDialogPreference
-            android:key="pref_utility_background_color"
-            android:title="@string/pref_utility_background_color_title" />
-        <EditTextPreference
-            android:key="pref_clip_suggestion_timeout"
-            android:title="@string/pref_clip_suggestion_timeout_title"
-            android:summary="@string/pref_clip_suggestion_timeout_summary"
-            android:defaultValue="60"
-            android:inputType="number" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="GIF Search Integration">
-        <SwitchPreference
-            android:key="pref_utility_show_gif"
-            android:title="Show GIF Search button"
-            android:defaultValue="true" />
-        <ListPreference
-            android:key="pref_gif_provider"
-            android:title="GIF Search Provider"
-            android:entries="@array/gif_provider_names"
-            android:entryValues="@array/gif_provider_values"
-            android:defaultValue="tenor" />
-        <EditTextPreference
-            android:key="pref_giphy_api_key"
-            android:title="GIPHY API Key (BYOK)"
-            android:summary="Enter your custom GIPHY API key"
-            android:defaultValue="" />
-        <EditTextPreference
-            android:key="pref_klipy_api_key"
-            android:title="Klipy API Key (BYOK)"
-            android:summary="Enter your custom Klipy API key"
-            android:defaultValue="" />
-        <SwitchPreference
-            android:key="pref_gif_high_quality"
-            android:title="High Quality GIF Previews"
-            android:summary="Display medium-high resolution previews in the GIF grid (uses more memory/data)"
-            android:defaultValue="false" />
-    </PreferenceCategory>
 </PreferenceScreen>
-

@@ -387,6 +387,10 @@ public class KeyboardView extends View {
         final KeyVisualAttributes attr = key.getVisualAttributes();
         final KeyDrawParams params = mKeyDrawParams.mayCloneAndUpdateParams(key.getHeight(), attr);
         params.mAnimAlpha = Constants.Color.ALPHA_OPAQUE;
+        final int saved = canvas.save();
+        if (key.isPressed() && !key.isSpacer()) {
+            canvas.scale(0.95f, 0.95f, key.getWidth() / 2f, key.getHeight() / 2f);
+        }
 
         if (!key.isSpacer()) {
             final Drawable background = key.selectBackgroundDrawable(
@@ -396,6 +400,7 @@ public class KeyboardView extends View {
             }
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
+        canvas.restoreToCount(saved);
 
         canvas.translate(-keyDrawX, -keyDrawY);
     }

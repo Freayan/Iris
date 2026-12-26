@@ -1,202 +1,119 @@
+/*
+ * Copyright (C) 2026 Iris Keyboard Project
+ * Licensed under the Apache License, Version 2.0
+ */
 package nabu.iris.keyboard.latin;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Movie;
-import android.graphics.Paint;
-import android.util.AttributeSet;
+import android.graphics.Outline;
+import android.os.Build;
+import android.os.SystemClock;
 import android.util.LruCache;
 import android.view.View;
-import java.io.ByteArrayOutputStream;
+import android.view.ViewOutlineProvider;
+
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/** One animated, centre-cropped GIF thumbnail. Safe to recycle inside a grid. */
 public final class GifView extends View {
-    private static final ExecutorService sDownloadExecutor = Executors.newFixedThreadPool(4);
-    
+    private static final ExecutorService sLoader = Executors.newFixedThreadPool(4);
+    private static final int MAX_PREVIEW_BYTES = 4 * 1024 * 1024;
+
+    private volatile String mUrl;
     private Movie mMovie;
-    private long mMovieStart;
-    private String mUrl;
-    private byte[] mBytes;
-    private boolean mIsLoading = false;
-    private final Paint mPaint;
-    private LruCache<String, byte[]> mCache;
-    private boolean mIsPaused = false;
+    private long mStart;
+    private volatile boolean mPending;
 
     public GifView(Context context) {
         super(context);
-        mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mPaint.setColor(0x1AFFFFFF); // Translucent white placeholder
-        initOutline();
+        // Movie needs a software canvas before Android 9.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) setLayerType(LAYER_TYPE_SOFTWARE, null);
+        final float radius = 10 * getResources().getDisplayMetrics().density;
+        setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        setClipToOutline(true);
     }
 
-    public GifView(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mPaint.setColor(0x1AFFFFFF);
-        initOutline();
-    }
-
-    private void initOutline() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            setClipToOutline(true);
-            setOutlineProvider(new android.view.ViewOutlineProvider() {
-                @Override
-                public void getOutline(View view, android.graphics.Outline outline) {
-                    float radius = 12 * view.getResources().getDisplayMetrics().density;
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
-                }
-            });
-        }
-    }
-
-    public void loadUrl(final String url, final LruCache<String, byte[]> cache) {
+    /** {@code url} is an https URL or an absolute file path. */
+    public void load(final String url, final LruCache<String, byte[]> cache) {
+        if (url != null && url.equals(mUrl) && (mMovie != null || mPending)) return;
         mUrl = url;
-        mCache = cache;
         mMovie = null;
-        mBytes = null;
-        mIsLoading = false;
-        
-        if (url == null) {
-            invalidate();
-            return;
-        }
-
-        byte[] cached = cache.get(url);
-        if (cached != null) {
-            setGifBytes(cached);
-            return;
-        }
-
-        mIsLoading = true;
         invalidate();
-
-        sDownloadExecutor.execute(() -> {
+        mPending = url != null;
+        if (url == null) return;
+        sLoader.execute(() -> {
+            if (!url.equals(mUrl)) return; // Recycled while queued.
             try {
-                if (mIsPaused || !isAttachedToWindow() || !url.equals(mUrl)) return;
-                final byte[] data;
-                if (url.startsWith("/") || url.startsWith("file:")) {
-                    String path = url.startsWith("file:") ? url.substring(5) : url;
-                    java.io.File file = new java.io.File(path);
-                    if (!file.exists()) return;
-                    java.io.FileInputStream fis = new java.io.FileInputStream(file);
-                    ByteArrayOutputStream out = new ByteArrayOutputStream();
-                    byte[] buf = new byte[2048];
-                    int len;
-                    while ((len = fis.read(buf)) != -1) {
-                        out.write(buf, 0, len);
-                    }
-                    fis.close();
-                    data = out.toByteArray();
-                } else {
-                    URL u = new URL(url);
-                    HttpURLConnection conn = (HttpURLConnection) u.openConnection();
-                    conn.setConnectTimeout(6000);
-                    conn.setReadTimeout(6000);
-                    conn.connect();
-                    if (conn.getResponseCode() == 200) {
-                        InputStream in = conn.getInputStream();
-                        ByteArrayOutputStream out = new ByteArrayOutputStream();
-                        byte[] buf = new byte[2048];
-                        int len;
-                        while ((len = in.read(buf)) != -1) {
-                            out.write(buf, 0, len);
-                        }
-                        in.close();
-                        data = out.toByteArray();
-                    } else {
+                byte[] data = cache.get(url);
+                if (data == null) {
+                    data = read(url);
+                    if (data == null) {
+                        if (url.equals(mUrl)) mPending = false;
                         return;
                     }
+                    cache.put(url, data);
                 }
-                
-                cache.put(url, data);
+                final Movie movie = Movie.decodeByteArray(data, 0, data.length);
                 post(() -> {
-                    if (url.equals(mUrl) && isAttachedToWindow() && !mIsPaused) {
-                        setGifBytes(data);
+                    if (url.equals(mUrl)) {
+                        mPending = false;
+                        mMovie = movie;
+                        mStart = 0;
+                        invalidate();
                     }
                 });
             } catch (Exception e) {
-                // ignore
+                if (url.equals(mUrl)) mPending = false; // Retry on the next bind.
+                // The placeholder stays; not logged because URLs can identify searches.
             }
         });
     }
 
-    private void setGifBytes(byte[] bytes) {
-        mBytes = bytes;
-        mIsLoading = false;
-        try {
-            mMovie = Movie.decodeByteArray(bytes, 0, bytes.length);
-        } catch (Exception e) {
-            // ignore
+    private static byte[] read(String url) throws Exception {
+        if (url.startsWith("/")) {
+            return GifSearchEngine.readAll(new FileInputStream(url), MAX_PREVIEW_BYTES);
         }
-        mMovieStart = 0;
-        invalidate();
+        final HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setConnectTimeout(6000);
+        conn.setReadTimeout(6000);
+        try {
+            if (conn.getResponseCode() != 200) return null;
+            final InputStream in = conn.getInputStream();
+            return GifSearchEngine.readAll(in, MAX_PREVIEW_BYTES);
+        } finally {
+            conn.disconnect();
+        }
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        
-        int w = getWidth();
-        int h = getHeight();
-
-        if (mMovie != null) {
-            long now = android.os.SystemClock.uptimeMillis();
-            if (mMovieStart == 0) {
-                mMovieStart = now;
-            }
-            int duration = mMovie.duration();
-            if (duration == 0) {
-                duration = 1000;
-            }
-            int relTime = (int) ((now - mMovieStart) % duration);
-            mMovie.setTime(relTime);
-            
-            float movieWidth = mMovie.width();
-            float movieHeight = mMovie.height();
-            if (movieWidth > 0 && movieHeight > 0) {
-                canvas.save();
-                float scaleX = (float) w / movieWidth;
-                float scaleY = (float) h / movieHeight;
-                canvas.scale(scaleX, scaleY);
-                mMovie.draw(canvas, 0, 0);
-                canvas.restore();
-            }
-            if (isShown() && getWindowVisibility() == VISIBLE && !mIsPaused) {
-                postInvalidateOnAnimation();
-            }
-        } else {
-            canvas.drawRect(0, 0, w, h, mPaint);
-        }
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        mMovie = null;
-        mBytes = null;
-        mCache = null;
-        mUrl = null;
-    }
-
-    public void pauseAnimation() {
-        if (!mIsPaused) {
-            mIsPaused = true;
-        }
-    }
-
-    public void resumeAnimation() {
-        if (mIsPaused) {
-            mIsPaused = false;
-            if (mMovie != null) {
-                mMovieStart = 0;
-                invalidate();
-            } else if (mUrl != null && mCache != null) {
-                loadUrl(mUrl, mCache);
-            }
-        }
+        canvas.drawColor(0x22888888);
+        final Movie movie = mMovie;
+        if (movie == null || movie.width() <= 0 || movie.height() <= 0) return;
+        final long now = SystemClock.uptimeMillis();
+        if (mStart == 0) mStart = now;
+        final int duration = movie.duration() == 0 ? 1000 : movie.duration();
+        movie.setTime((int) ((now - mStart) % duration));
+        final float scale = Math.max((float) getWidth() / movie.width(),
+                (float) getHeight() / movie.height());
+        canvas.save();
+        canvas.translate((getWidth() - movie.width() * scale) / 2f,
+                (getHeight() - movie.height() * scale) / 2f);
+        canvas.scale(scale, scale);
+        movie.draw(canvas, 0, 0);
+        canvas.restore();
+        if (isShown()) postInvalidateOnAnimation();
     }
 }

@@ -1,50 +1,59 @@
 /*
- * Copyright (C) 2026 Latin IME Customizer
+ * Copyright (C) 2026 Iris Keyboard Project
+ * Licensed under the Apache License, Version 2.0
  */
-
 package nabu.iris.keyboard.latin;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputConnection;
+import android.widget.AbsListView;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
 import nabu.iris.keyboard.R;
+import nabu.iris.keyboard.compat.PreferenceManagerCompat;
+import nabu.iris.keyboard.latin.common.Constants;
 import nabu.iris.keyboard.latin.settings.Settings;
 import nabu.iris.keyboard.latin.settings.SettingsValues;
 
-/**
- * Helper class to manage the Material 3 Emoji categorised display grid, repeat click action listeners, and committed outputs.
- */
+/** Full-window emoji browser with recents, categories and offline search. */
 public final class EmojiPanelHelper {
-    private final ClipboardBarController mController;
-    private final Context mContext;
-    private final View mEmojiPanel;
-    private final ScrollView mEmojiScrollView;
-    private final LinearLayout mEmojiItemsContainer;
-    private final ImageView mEmojiDeleteBtn;
-
-    private final TextView mCatSticky;
-    private final TextView mCatSmileys;
-    private final TextView mCatPeople;
-    private final TextView mCatAnimals;
-    private final TextView mCatFood;
-    private final TextView mCatActivities;
-    private final TextView mCatObjects;
-    private final TextView mCatSymbols;
-
-    private String mCurrentCategory = "sticky";
-
+    private static final String PREF_RECENT = "pref_emoji_recent";
+    private static final int MAX_RECENT = 32;
+    private static final String[] CATEGORIES =
+            { "recent", "sticky", "smileys", "people", "animals", "food", "activities",
+              "objects", "symbols" };
+    private static final String[] ICONS =
+            { "🕘", "📌", "😀", "👋", "🐶", "🍕", "⚽", "💡", "❤️" };
+    /** Everyday words that the official Unicode names do not use. */
+    private static final String[][] SYNONYMS = {
+            { "😂", "laugh lol haha funny" }, { "🤣", "laugh lol rofl haha funny" },
+            { "❤️", "love heart" }, { "😍", "love heart eyes" }, { "🥰", "love" },
+            { "😭", "cry sad" }, { "😢", "sad cry" }, { "😊", "happy smile" },
+            { "😀", "happy smile" }, { "😡", "angry mad" }, { "👍", "like yes ok" },
+            { "👎", "dislike no" }, { "🙏", "thanks please pray" }, { "🔥", "lit hot" },
+            { "🎉", "party celebrate congrats" }, { "👏", "clap applause" },
+            { "🤔", "think hmm" }, { "💯", "hundred perfect" }, { "😎", "cool" } };
     private static final String EMOJIS_STICKY_DEFAULT = "❤️,😂,🔥,👍,😊,✨,🙏,🎉,😍,🥺,👏,💯,🤣,😎,🥳,🥰,🤔,💀,🙌,😭,🚀";
     private static final String EMOJIS_SMILEYS = "😀,😁,😂,🤣,😃,😄,😅,😆,😉,😊,😋,😎,😍,😘,🥰,😗,😙,😚,🙂,🤗,🤩,🤔,🤨,😐,😑,😶,🙄,😏,😣,😥,😮,🤐,😯,😪,😫,🥱,😴,😌,😛,😜,🤪,😝,🤤,😒,😓,😔,😕,🙃,🫠,🤑,😲,☹️,🙁,😖,😞,😟,😤,😢,😭,😦,😧,😨,😩,🤯,😬,😮‍💨,😰,😱,🥵,🥶,😳,😵,😵‍💫,🥴,😠,😡,🤬,😷,🤒,🤕,🤢,🤮,🤧,😇,🥳,🥸,🥺,🥹,🤠,🤡,👻,💀,☠️,👽,👾,🤖,🎃";
     private static final String EMOJIS_PEOPLE = "👍,👎,👏,🙌,👐,🤲,🤝,🙏,✌️,🤞,🤟,🤘,🤙,👈,👉,👆,🖕,👇,☝️,🖐️,✋,🖖,👋,✍️,💪,🦾,🦿,🦵,🦶,👂,🦻,👃,🧠,🫀,🫁,🦷,🦴,👀,👁️,👅,👄,💋,🫂,👶,👧,🧒,👦,👩,🧑,👨,👩‍🦱,🧑‍🦱,👨‍🦱,👩‍🦰,🧑‍🦰,👨‍🦰,👱‍♀️,👱,👱‍♂️,👩‍🦳,🧑‍🦳,👨‍🦳,👩‍🦲,🧑‍🦲,👨‍🦲,🧔‍♀️,🧔,🧔‍♂️";
@@ -54,319 +63,243 @@ public final class EmojiPanelHelper {
     private static final String EMOJIS_OBJECTS = "💡,🔦,🕯️,📱,💻,⌨️,🖥️,🖨️,🖱️,🔋,🔌,💸,💵,🪙,💎,🔥,✨,🌟,⭐,🌈,⚡,❄️,☀️,🌙,⌚,📷,📸,📹,📼,🔍,🔎,🔮,🧿,🪬,📿,💈,⚗️,🔭,🔬,🕳️,🩹,🩺,💊,💉,🩸,🧬,🚪,🛗,🪞,🪟,🛏️,🛋️,🪑,🚽,🪠,🚿,🛁,🪤,🪒,🧴,🧷,🧹,🧺,🧻,🪣,🧼,🪥,🧽,🧯,🛒,🚬,⚰️,🪦,⚱️";
     private static final String EMOJIS_SYMBOLS = "❤️,🧡,💛,💚,💙,💜,🖤,🤍,🤎,💔,❤️‍🔥,❤️‍🩹,❣️,💕,💞,💓,💗,💖,💘,💝,💟,☮️,✝️,☪️,🕉️,☸️,✡️,🔯,🕎,☯️,☦️,🛐,⛎,♈,♉,♊,♋,♌,♍,♎,♏,♐,♑,♒,♓,🆔,⚛️,🈳,🈹,☢️,☣️,📴,📳,🈶,🈚,🈸,🈺,🈷️,✴️,VS,💮,🉐,㊙️,祝,㊗️,🈴,🈵,🈲,🅰️,🅱️,🆎,🆑,🅾️,🆘,❌,⭕,🛑,⛔,📛,🚫,💯,💢,♨️,🚷,🚯,🚳,🚱,🔞,📵,🚭,❗,❕,❓,❔,‼️,⁉️,🔅,🔆,〽️,⚠️,🚸,🔱,⚜️,🔰,♻️,✅,🈯,💹,❇️,✳️,❎,🌐,💠,Ⓜ️,🩵,🩶,🩷";
 
+    private final ClipboardBarController mController;
+    private final Context mContext;
+    private final View mPanel;
+    private final View mCategoryScroll;
+    private final LinearLayout mCategoryRow;
+    private final View mSearchBar;
+    private final EditText mSearch;
+    private final ImageView mBack;
+    private final ImageView mDelete;
+    private final GridView mGrid;
+    private final TextView mEmpty;
+    private final List<String> mShown = new ArrayList<>();
+    private final GridAdapter mAdapter = new GridAdapter();
+    private final Handler mRepeat = new Handler(Looper.getMainLooper());
+    private final Runnable mRepeatDelete = new Runnable() {
+        @Override
+        public void run() {
+            delete();
+            mRepeat.postDelayed(this, 60);
+        }
+    };
+    /** Lazily built "emoji -> searchable words" table. */
+    private List<String[]> mIndex;
+    private String mCategory = "smileys";
+    private int mAccent;
+    private int mText;
+
     public EmojiPanelHelper(ClipboardBarController controller, View inputView) {
         mController = controller;
         mContext = controller.getContext();
-
-        mEmojiPanel = inputView.findViewById(R.id.emoji_panel);
-        mEmojiScrollView = inputView.findViewById(R.id.emoji_scroll_view);
-        mEmojiItemsContainer = inputView.findViewById(R.id.emoji_items_container);
-        mEmojiDeleteBtn = inputView.findViewById(R.id.emoji_delete_btn);
-
-        mCatSticky = inputView.findViewById(R.id.emoji_cat_sticky);
-        mCatSmileys = inputView.findViewById(R.id.emoji_cat_smileys);
-        mCatPeople = inputView.findViewById(R.id.emoji_cat_people);
-        mCatAnimals = inputView.findViewById(R.id.emoji_cat_animals);
-        mCatFood = inputView.findViewById(R.id.emoji_cat_food);
-        mCatActivities = inputView.findViewById(R.id.emoji_cat_activities);
-        mCatObjects = inputView.findViewById(R.id.emoji_cat_objects);
-        mCatSymbols = inputView.findViewById(R.id.emoji_cat_symbols);
-
-        setupCategoryActions();
-        setupDeleteButton();
-    }
-
-    private void setupCategoryActions() {
-        if (mCatSticky != null) mCatSticky.setOnClickListener(v -> switchCategory("sticky"));
-        if (mCatSmileys != null) mCatSmileys.setOnClickListener(v -> switchCategory("smileys"));
-        if (mCatPeople != null) mCatPeople.setOnClickListener(v -> switchCategory("people"));
-        if (mCatAnimals != null) mCatAnimals.setOnClickListener(v -> switchCategory("animals"));
-        if (mCatFood != null) mCatFood.setOnClickListener(v -> switchCategory("food"));
-        if (mCatActivities != null) mCatActivities.setOnClickListener(v -> switchCategory("activities"));
-        if (mCatObjects != null) mCatObjects.setOnClickListener(v -> switchCategory("objects"));
-        if (mCatSymbols != null) mCatSymbols.setOnClickListener(v -> switchCategory("symbols"));
-    }
-
-    public void switchCategory(String category) {
-        mCurrentCategory = category;
-        setupEmojiPanel();
-        mController.applyTheming();
-        if (mEmojiScrollView != null) {
-            mEmojiScrollView.scrollTo(0, 0);
-        }
-    }
-
-    public void setupEmojiPanel() {
-        if (mEmojiItemsContainer == null) return;
-        mEmojiItemsContainer.removeAllViews();
-
-        String emojiListStr;
-        switch (mCurrentCategory) {
-            case "sticky":
-                final SettingsValues settingsValues = Settings.getInstance().getCurrent();
-                if (settingsValues != null && settingsValues.mEmojiList != null && !settingsValues.mEmojiList.trim().isEmpty()) {
-                    emojiListStr = settingsValues.mEmojiList;
-                } else {
-                    emojiListStr = EMOJIS_STICKY_DEFAULT;
-                }
-                break;
-            case "people":
-                emojiListStr = EMOJIS_PEOPLE;
-                break;
-            case "animals":
-                emojiListStr = EMOJIS_ANIMALS;
-                break;
-            case "food":
-                emojiListStr = EMOJIS_FOOD;
-                break;
-            case "activities":
-                emojiListStr = EMOJIS_ACTIVITIES;
-                break;
-            case "objects":
-                emojiListStr = EMOJIS_OBJECTS;
-                break;
-            case "symbols":
-                emojiListStr = EMOJIS_SYMBOLS;
-                break;
-            case "smileys":
-            default:
-                emojiListStr = EMOJIS_SMILEYS;
-                break;
-        }
-
-        String[] rawEmojis = emojiListStr.split(",");
-        int cols = 7;
-        LinearLayout currentRow = null;
-        int addedCount = 0;
-
-        for (String raw : rawEmojis) {
-            final String emoji = raw.trim();
-            if (emoji.isEmpty()) continue;
-
-            if (addedCount % cols == 0) {
-                currentRow = new LinearLayout(mContext);
-                currentRow.setOrientation(LinearLayout.HORIZONTAL);
-                currentRow.setGravity(Gravity.CENTER);
-                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-                currentRow.setLayoutParams(rowLp);
-                mEmojiItemsContainer.addView(currentRow);
+        mPanel = inputView.findViewById(R.id.emoji_panel);
+        mCategoryScroll = inputView.findViewById(R.id.emoji_category_scroll);
+        mCategoryRow = inputView.findViewById(R.id.emoji_category_container);
+        mSearchBar = inputView.findViewById(R.id.emoji_search_bar);
+        mSearch = inputView.findViewById(R.id.emoji_search_input);
+        mBack = inputView.findViewById(R.id.emoji_back_btn);
+        mDelete = inputView.findViewById(R.id.emoji_delete_btn);
+        mGrid = inputView.findViewById(R.id.emoji_grid);
+        mEmpty = inputView.findViewById(R.id.emoji_empty);
+        mGrid.setAdapter(mAdapter);
+        mGrid.setEmptyView(mEmpty);
+        mController.configureSimulatedInput(mSearch);
+        mSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(Editable s) {
+                refresh();
             }
+        });
+        mBack.setOnClickListener(v -> mController.handleBack());
+        mDelete.setOnClickListener(v -> delete()); // Accessibility and hardware activation.
+        mDelete.setOnTouchListener((v, event) -> {
+            final int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.setPressed(true);
+                delete();
+                mRepeat.postDelayed(mRepeatDelete, 400);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.setPressed(false);
+                mRepeat.removeCallbacks(mRepeatDelete);
+            }
+            return true;
+        });
+    }
 
-            TextView emojiTv = new TextView(mContext);
-            emojiTv.setText(emoji);
-            emojiTv.setTextSize(24);
-            emojiTv.setGravity(Gravity.CENTER);
+    public EditText getSearchInput() {
+        return mSearch;
+    }
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0,
-                mController.dpToPx(44),
-                1.0f
-            );
-            emojiTv.setLayoutParams(lp);
-            emojiTv.setPadding(mController.dpToPx(2), mController.dpToPx(2), mController.dpToPx(2), mController.dpToPx(2));
+    /** Opens on recently used emoji, or smileys the first time. */
+    public void open() {
+        mSearch.setText("");
+        mCategory = recent().isEmpty() ? "smileys" : "recent";
+        styleCategories();
+        refresh();
+    }
 
-            TypedValue outValue = new TypedValue();
-            mContext.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true);
-            emojiTv.setBackgroundResource(outValue.resourceId);
+    void setCompact(boolean compact) {
+        mCategoryScroll.setVisibility(compact ? View.GONE : View.VISIBLE);
+    }
 
-            final int touchSlop = android.view.ViewConfiguration.get(mContext).getScaledTouchSlop();
-            emojiTv.setOnTouchListener(new View.OnTouchListener() {
-                private android.os.Handler handler;
-                private Runnable runnable;
-                private float startX;
-                private float startY;
-                private boolean isMoved = false;
-                private boolean isRepeating = false;
+    private SharedPreferences prefs() {
+        return PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+    }
 
-                @Override
-                public boolean onTouch(View v, MotionEvent event) {
-                    int action = event.getActionMasked();
-                    if (action == MotionEvent.ACTION_DOWN) {
-                        startX = event.getRawX();
-                        startY = event.getRawY();
-                        isMoved = false;
-                        isRepeating = false;
-                        v.setPressed(true);
+    private List<String> split(String list) {
+        final List<String> out = new ArrayList<>();
+        for (String raw : list.split(",")) {
+            if (!raw.trim().isEmpty()) out.add(raw.trim());
+        }
+        return out;
+    }
 
-                        if (handler == null) {
-                            handler = new android.os.Handler(android.os.Looper.getMainLooper());
-                        }
-                        runnable = new Runnable() {
-                            @Override
-                            public void run() {
-                                if (!isMoved) {
-                                    isRepeating = true;
-                                    commitEmoji(emoji);
-                                    if (handler != null) {
-                                        handler.postDelayed(this, 100);
-                                    }
-                                }
-                            }
-                        };
-                        handler.postDelayed(runnable, 400);
-                        return true;
-                    } else if (action == MotionEvent.ACTION_MOVE) {
-                        if (!isMoved) {
-                            float dx = Math.abs(event.getRawX() - startX);
-                            float dy = Math.abs(event.getRawY() - startY);
-                            if (dx > touchSlop || dy > touchSlop) {
-                                isMoved = true;
-                                v.setPressed(false);
-                                if (handler != null && runnable != null) {
-                                    handler.removeCallbacks(runnable);
-                                }
-                            }
-                        }
-                        return false;
-                    } else if (action == MotionEvent.ACTION_UP) {
-                        v.setPressed(false);
-                        if (handler != null && runnable != null) {
-                            handler.removeCallbacks(runnable);
-                        }
-                        if (!isMoved && !isRepeating) {
-                            commitEmoji(emoji);
-                        }
-                        return true;
-                    } else if (action == MotionEvent.ACTION_CANCEL) {
-                        v.setPressed(false);
-                        if (handler != null && runnable != null) {
-                            handler.removeCallbacks(runnable);
-                        }
-                        return true;
-                    }
-                    return false;
+    private List<String> recent() {
+        return split(prefs().getString(PREF_RECENT, ""));
+    }
+
+    private List<String> category(String name) {
+        switch (name) {
+            case "recent": return recent();
+            case "sticky": {
+                final SettingsValues values = Settings.getInstance().getCurrent();
+                return split(values != null && values.mEmojiList != null
+                        && !values.mEmojiList.trim().isEmpty()
+                        ? values.mEmojiList : EMOJIS_STICKY_DEFAULT);
+            }
+            case "people": return split(EMOJIS_PEOPLE);
+            case "animals": return split(EMOJIS_ANIMALS);
+            case "food": return split(EMOJIS_FOOD);
+            case "activities": return split(EMOJIS_ACTIVITIES);
+            case "objects": return split(EMOJIS_OBJECTS);
+            case "symbols": return split(EMOJIS_SYMBOLS);
+            default: return split(EMOJIS_SMILEYS);
+        }
+    }
+
+    private void refresh() {
+        final String query = mSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
+        mShown.clear();
+        mShown.addAll(query.isEmpty() ? category(mCategory) : search(query));
+        mEmpty.setText(query.isEmpty() ? "Emoji you use will appear here." : "No matching emoji");
+        mAdapter.notifyDataSetChanged();
+        mGrid.setSelection(0);
+    }
+
+    private List<String> search(String query) {
+        if (mIndex == null) {
+            final Set<String> all = new LinkedHashSet<>();
+            for (int i = 2; i < CATEGORIES.length; i++) all.addAll(category(CATEGORIES[i]));
+            mIndex = new ArrayList<>();
+            for (String emoji : all) {
+                final String name = Character.getName(emoji.codePointAt(0));
+                final StringBuilder words =
+                        new StringBuilder(name == null ? "" : name.toLowerCase(Locale.ROOT));
+                for (String[] synonym : SYNONYMS) {
+                    if (synonym[0].equals(emoji)) words.append(' ').append(synonym[1]);
                 }
+                mIndex.add(new String[] { emoji, words.toString() });
+            }
+        }
+        final String[] terms = query.split("\\s+");
+        final List<String> out = new ArrayList<>();
+        outer:
+        for (String[] entry : mIndex) {
+            for (String term : terms) {
+                if (!entry[1].contains(term)) continue outer;
+            }
+            out.add(entry[0]);
+        }
+        return out;
+    }
+
+    private void commit(String emoji) {
+        if (!(mContext instanceof LatinIME)) return;
+        final InputConnection conn = ((LatinIME) mContext).getCurrentInputConnection();
+        if (conn == null) return;
+        conn.commitText(emoji, 1);
+        final List<String> recent = recent();
+        recent.remove(emoji);
+        recent.add(0, emoji);
+        while (recent.size() > MAX_RECENT) recent.remove(recent.size() - 1);
+        prefs().edit().putString(PREF_RECENT, android.text.TextUtils.join(",", recent)).apply();
+        final AudioAndHapticFeedbackManager feedback = AudioAndHapticFeedbackManager.getInstance();
+        feedback.performAudioFeedback(0);
+        feedback.performHapticFeedback(mPanel);
+    }
+
+    private void delete() {
+        if (!(mContext instanceof LatinIME)) return;
+        ((LatinIME) mContext).sendDownUpKeyEvents(android.view.KeyEvent.KEYCODE_DEL);
+        final AudioAndHapticFeedbackManager feedback = AudioAndHapticFeedbackManager.getInstance();
+        feedback.performAudioFeedback(Constants.CODE_DELETE);
+        feedback.performHapticFeedback(mPanel);
+    }
+
+    private void styleCategories() {
+        mCategoryRow.removeAllViews();
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            final String name = CATEGORIES[i];
+            final TextView tab = new TextView(mContext);
+            tab.setText(ICONS[i]);
+            tab.setTextSize(18);
+            tab.setGravity(Gravity.CENTER);
+            tab.setContentDescription(name);
+            tab.setSelected(name.equals(mCategory));
+            final GradientDrawable background = new GradientDrawable();
+            background.setCornerRadius(mController.dpToPx(16));
+            background.setColor(name.equals(mCategory)
+                    ? mController.getTranslucentColor(mAccent, 24) : 0);
+            tab.setBackground(background);
+            tab.setOnClickListener(v -> {
+                mCategory = name;
+                mSearch.setText("");
+                styleCategories();
+                refresh();
             });
-
-            if (currentRow != null) {
-                currentRow.addView(emojiTv);
-                addedCount++;
-            }
-        }
-
-        if (currentRow != null && currentRow.getChildCount() < cols) {
-            int remaining = cols - currentRow.getChildCount();
-            for (int i = 0; i < remaining; i++) {
-                View emptyView = new View(mContext);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0,
-                    mController.dpToPx(44),
-                    1.0f
-                );
-                emptyView.setLayoutParams(lp);
-                currentRow.addView(emptyView);
-            }
-        }
-    }
-
-    private void commitEmoji(String emoji) {
-        if (mContext instanceof LatinIME) {
-            LatinIME ime = (LatinIME) mContext;
-            InputConnection conn = ime.getCurrentInputConnection();
-            if (conn != null) {
-                conn.commitText(emoji, 1);
-            }
-
-            AudioAndHapticFeedbackManager feedback = AudioAndHapticFeedbackManager.getInstance();
-            feedback.performAudioFeedback(0);
-            feedback.performHapticFeedback(mEmojiPanel);
-        }
-    }
-
-    private void setupDeleteButton() {
-        if (mEmojiDeleteBtn != null) {
-            mEmojiDeleteBtn.setOnTouchListener(new View.OnTouchListener() {
-                private android.os.Handler handler;
-                private Runnable runnable;
-
-                @Override
-                public boolean onTouch(View v, MotionEvent event) {
-                    int action = event.getAction();
-                    if (action == MotionEvent.ACTION_DOWN) {
-                        performDelete();
-                        v.setPressed(true);
-
-                        if (handler == null) {
-                            handler = new android.os.Handler(android.os.Looper.getMainLooper());
-                        }
-                        runnable = new Runnable() {
-                            @Override
-                            public void run() {
-                                performDelete();
-                                if (handler != null) {
-                                    handler.postDelayed(this, 80);
-                                }
-                            }
-                        };
-                        handler.postDelayed(runnable, 400);
-                        return true;
-                    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                        v.setPressed(false);
-                        if (handler != null && runnable != null) {
-                            handler.removeCallbacks(runnable);
-                        }
-                        return true;
-                    }
-                    return false;
-                }
-            });
-        }
-    }
-
-    private void performDelete() {
-        if (mContext instanceof LatinIME) {
-            LatinIME ime = (LatinIME) mContext;
-            ime.sendDownUpKeyEvents(android.view.KeyEvent.KEYCODE_DEL);
-
-            AudioAndHapticFeedbackManager feedback = AudioAndHapticFeedbackManager.getInstance();
-            feedback.performAudioFeedback(nabu.iris.keyboard.latin.common.Constants.CODE_DELETE);
-            feedback.performHapticFeedback(mEmojiPanel);
+            mCategoryRow.addView(tab, new LinearLayout.LayoutParams(
+                    mController.dpToPx(40), mController.dpToPx(32)));
         }
     }
 
     public void applyTheming(int accentColor, boolean isDark) {
-        if (mEmojiPanel != null) {
-            mEmojiPanel.setBackgroundColor(mController.getKeyboardBackgroundColor());
-        }
-
-        styleCategoryChip(mCatSticky, "sticky".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatSmileys, "smileys".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatPeople, "people".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatAnimals, "animals".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatFood, "food".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatActivities, "activities".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatObjects, "objects".equals(mCurrentCategory), accentColor, isDark);
-        styleCategoryChip(mCatSymbols, "symbols".equals(mCurrentCategory), accentColor, isDark);
-
-        if (mEmojiDeleteBtn != null) {
-            mEmojiDeleteBtn.setColorFilter(isDark ? Color.WHITE : 0xFF1D1B20);
-            GradientDrawable delBg = new GradientDrawable();
-            delBg.setShape(GradientDrawable.RECTANGLE);
-            delBg.setCornerRadius(mController.dpToPx(14));
-            delBg.setColor(isDark ? 0x22FFFFFF : 0x14000000);
-            delBg.setStroke(mController.dpToPx(1), isDark ? 0x2EFFFFFF : 0x1E000000);
-            mEmojiDeleteBtn.setBackground(delBg);
-        }
+        mAccent = accentColor;
+        mText = isDark ? 0xFFEEEEEE : 0xFF1D1B20;
+        mPanel.setBackgroundColor(mController.getKeyboardBackgroundColor());
+        final GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(mController.dpToPx(20));
+        pill.setColor(isDark ? 0x1AFFFFFF : 0x10000000);
+        mSearchBar.setBackground(pill);
+        mSearch.setTextColor(mText);
+        mSearch.setHintTextColor(isDark ? 0x80FFFFFF : 0x80000000);
+        mEmpty.setTextColor(mText);
+        mBack.setColorFilter(mText);
+        mDelete.setColorFilter(mText);
+        styleCategories();
     }
 
-    private void styleCategoryChip(TextView v, boolean isSelected, int accentColor, boolean isDark) {
-        if (v == null) return;
-        v.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        GradientDrawable chipBg = new GradientDrawable();
-        chipBg.setShape(GradientDrawable.RECTANGLE);
-        chipBg.setCornerRadius(mController.dpToPx(13));
-        if (isSelected) {
-            chipBg.setColor(mController.getTranslucentColor(accentColor, 24));
-            chipBg.setStroke(mController.dpToPx(1), mController.getTranslucentColor(accentColor, 60));
-            v.setTextColor(accentColor);
-        } else {
-            chipBg.setColor(isDark ? 0x14FFFFFF : 0x08000000);
-            chipBg.setStroke(mController.dpToPx(1), isDark ? 0x20FFFFFF : 0x14000000);
-            v.setTextColor(isDark ? 0xCCFFFFFF : 0x88000000);
+    private final class GridAdapter extends BaseAdapter {
+        @Override public int getCount() { return mShown.size(); }
+        @Override public Object getItem(int position) { return mShown.get(position); }
+        @Override public long getItemId(int position) { return position; }
+
+        @Override
+        public View getView(int position, View convert, ViewGroup parent) {
+            TextView cell = (TextView) convert;
+            if (cell == null) {
+                cell = new TextView(mContext);
+                cell.setTextSize(25);
+                cell.setTextColor(mText);
+                cell.setGravity(Gravity.CENTER);
+                cell.setLayoutParams(new AbsListView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, mController.dpToPx(44)));
+            }
+            final String emoji = mShown.get(position);
+            cell.setText(emoji);
+            cell.setOnClickListener(v -> commit(emoji));
+            return cell;
         }
-        v.setBackground(chipBg);
     }
 }
