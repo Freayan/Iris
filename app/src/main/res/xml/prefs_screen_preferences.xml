@@ -1,23 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2014 The Android Open Source Project
-
-     Licensed under the Apache License, Version 2.0 (the "License");
-     you may not use this file except in compliance with the License.
-     You may obtain a copy of the License at
-
-          http://www.apache.org/licenses/LICENSE-2.0
-
-     Unless required by applicable law or agreed to in writing, software
-     distributed under the License is distributed on an "AS IS" BASIS,
-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-     See the License for the specific language governing permissions and
-     limitations under the License.
--->
-
+     Licensed under the Apache License, Version 2.0. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/settings_screen_preferences">
 
-    <PreferenceCategory android:title="Typing Behavior">
+    <PreferenceCategory android:title="Typing behavior">
         <SwitchPreference
             android:key="auto_cap"
             android:title="@string/auto_cap"
@@ -31,6 +18,11 @@
         <SwitchPreference
             android:key="pref_show_special_chars"
             android:title="@string/show_special_chars"
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_show_emoji_key"
+            android:title="Show emoji key"
+            android:summary="Show the emoji key in the keyboard layout."
             android:defaultValue="true" />
         <SwitchPreference
             android:key="pref_show_language_switch_key"
@@ -48,7 +40,7 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Gestures &amp; Swiping">
+    <PreferenceCategory android:title="Gestures &amp; swiping">
         <SwitchPreference
             android:key="pref_space_swipe"
             android:title="@string/space_swipe"
@@ -58,81 +50,4 @@
             android:title="@string/delete_swipe"
             android:defaultValue="false" />
     </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="Toolbar features">
-        <SwitchPreference
-            android:key="pref_utility_show_keys"
-            android:title="Show keyboard shortcut"
-            android:defaultValue="true" />
-        <SwitchPreference
-            android:key="pref_utility_show_clipboard"
-            android:title="Enable clipboard manager"
-            android:summary="Show Clipboard in the toolbar and allow clipboard history."
-            android:defaultValue="true" />
-        <SwitchPreference
-            android:key="pref_utility_show_ai"
-            android:title="Show AI Copilot shortcut"
-            android:defaultValue="true" />
-        <SwitchPreference
-            android:key="pref_utility_show_emoji"
-            android:title="Show emoji browser shortcut"
-            android:summary="Independent of the emoji key on the main keyboard."
-            android:defaultValue="true" />
-        <SwitchPreference
-            android:key="pref_utility_show_settings"
-            android:title="Show settings shortcut"
-            android:defaultValue="true" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/utility_toolbar_category">
-        <nabu.iris.keyboard.latin.settings.DragReorderDialogPreference
-            android:key="pref_utility_button_order"
-            android:title="@string/pref_utility_button_order_title"
-            android:defaultValue="keys,clipboard,ai,emoji,settings" />
-        <EditTextPreference
-            android:key="pref_emoji_list"
-            android:title="@string/emoji_list"
-            android:summary="@string/emoji_list_summary"
-            android:defaultValue="❤️,😂,🔥,👍,😊,✨,🙏,🎉,😍,🥺,👏,💯,🤣,😎,🥳,🥰,🤔,💀,🙌,😭,🚀" />
-        <nabu.iris.keyboard.latin.settings.ColorDialogPreference
-            android:key="pref_utility_background_color"
-            android:title="@string/pref_utility_background_color_title" />
-        <EditTextPreference
-            android:key="pref_clip_suggestion_timeout"
-            android:title="@string/pref_clip_suggestion_timeout_title"
-            android:summary="@string/pref_clip_suggestion_timeout_summary"
-            android:defaultValue="60"
-            android:inputType="number" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="GIF Search Integration">
-        <SwitchPreference
-            android:key="pref_utility_show_gif"
-            android:title="Show GIF Search button"
-            android:defaultValue="true" />
-        <ListPreference
-            android:key="pref_gif_provider"
-            android:title="GIF Search Provider"
-            android:entries="@array/gif_provider_names"
-            android:entryValues="@array/gif_provider_values"
-            android:defaultValue="giphy" />
-        <EditTextPreference
-            android:key="pref_giphy_api_key"
-            android:title="GIPHY API Key (BYOK)"
-            android:summary="Enter your custom GIPHY API key"
-            android:defaultValue="" />
-        <EditTextPreference
-            android:key="pref_klipy_api_key"
-            android:title="KLIPY App Key (BYOK)"
-            android:summary="Enter the app key issued by the KLIPY Partner Panel. Media is streamed directly and not cached."
-            android:defaultValue="" />
-        <SwitchPreference
-            android:key="pref_gif_high_quality"
-            android:title="High Quality GIF Previews"
-            android:summary="Display medium-high resolution previews in the GIF grid (uses more memory/data)"
-            android:defaultValue="false" />
-    </PreferenceCategory>
 </PreferenceScreen>
-

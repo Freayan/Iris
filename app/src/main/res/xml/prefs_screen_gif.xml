@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Iris Keyboard Project
+     Licensed under the Apache License, Version 2.0. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="GIF Providers">
+
+    <PreferenceCategory android:title="GIF browser">
+        <SwitchPreference
+            android:key="pref_utility_show_gif"
+            android:title="Enable GIF search"
+            android:summary="Show the GIF browser shortcut. Network requests occur only when you open it."
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="pref_gif_provider"
+            android:title="GIF provider"
+            android:summary="Choose the source used by the GIF browser."
+            android:entries="@array/gif_provider_names"
+            android:entryValues="@array/gif_provider_values"
+            android:defaultValue="giphy" />
+        <SwitchPreference
+            android:key="pref_gif_high_quality"
+            android:title="High-quality previews"
+            android:summary="Uses larger preview media and more memory."
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Provider credentials">
+        <EditTextPreference
+            android:key="pref_giphy_api_key"
+            android:title="GIPHY API key (BYOK)"
+            android:summary="Enter your own GIPHY API key."
+            android:defaultValue="" />
+        <EditTextPreference
+            android:key="pref_klipy_api_key"
+            android:title="KLIPY app key (BYOK)"
+            android:summary="Enter the app key issued by the KLIPY Partner Panel. KLIPY media is streamed directly and not cached."
+            android:defaultValue="" />
+    </PreferenceCategory>
+</PreferenceScreen>

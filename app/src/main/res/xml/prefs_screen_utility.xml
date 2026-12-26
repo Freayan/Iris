@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Iris Keyboard Project
+     Licensed under the Apache License, Version 2.0. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="Toolbar &amp; Optional Features">
+
+    <PreferenceCategory android:title="Toolbar shortcuts">
+        <SwitchPreference
+            android:key="pref_utility_show_keys"
+            android:title="Show keyboard shortcut"
+            android:summary="Keep a shortcut for returning to normal typing."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_ai"
+            android:title="Show AI Copilot shortcut"
+            android:summary="Controls only the toolbar shortcut. AI Copilot has its own enable switch."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_emoji"
+            android:title="Show emoji browser shortcut"
+            android:summary="Independent of the emoji key on the main keyboard."
+            android:defaultValue="true" />
+        <SwitchPreference
+            android:key="pref_utility_show_settings"
+            android:title="Show settings shortcut"
+            android:defaultValue="true" />
+        <nabu.iris.keyboard.latin.settings.DragReorderDialogPreference
+            android:key="pref_utility_button_order"
+            android:title="@string/pref_utility_button_order_title"
+            android:defaultValue="keys,clipboard,translate,ai,gif,emoji,settings" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Emoji quick bar">
+        <EditTextPreference
+            android:key="pref_emoji_list"
+            android:title="@string/emoji_list"
+            android:summary="@string/emoji_list_summary"
+            android:defaultValue="❤️,😂,🔥,👍,😊,✨,🙏,🎉,😍,🥺,👏,💯,🤣,😎,🥳,🥰,🤔,💀,🙌,😭,🚀" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Toolbar appearance">
+        <nabu.iris.keyboard.latin.settings.ColorDialogPreference
+            android:key="pref_utility_background_color"
+            android:title="@string/pref_utility_background_color_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

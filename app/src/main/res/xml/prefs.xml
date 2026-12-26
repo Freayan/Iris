@@ -1,82 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2008 The Android Open Source Project
      Copyright (C) 2026 Iris Keyboard Project
-
-     Licensed under the Apache License, Version 2.0 (the "License");
-     you may not use this file except in compliance with the License.
-     You may obtain a copy of the License at
-
-          http://www.apache.org/licenses/LICENSE-2.0
-
-     Unless required by applicable law or agreed to in writing, software
-     distributed under the License is distributed on an "AS IS" BASIS,
-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-     See the License for the specific language governing permissions and
-     limitations under the License.
--->
-
+     Licensed under the Apache License, Version 2.0. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="english_ime_settings">
 
-    <PreferenceCategory
-        android:title="General"
-        android:key="category_general">
-        <PreferenceScreen
-            android:fragment="nabu.iris.keyboard.latin.settings.PreferencesSettingsFragment"
-            android:title="@string/settings_screen_preferences"
-            android:summary="Typing behavior, number row, and gesture controls"
-            android:icon="@drawable/ic_settings_preferences"
-            android:key="screen_preferences" />
-        <PreferenceScreen
-            android:fragment="nabu.iris.keyboard.latin.settings.KeyPressSettingsFragment"
-            android:title="@string/settings_screen_key_press"
-            android:summary="Audio feedback, mechanical soundpacks, and haptics"
-            android:icon="@drawable/ic_settings_touch"
-            android:key="screen_key_press" />
-        <Preference
-            android:key="soundpack_store"
-            android:title="Soundpack Store"
-            android:summary="Download and manage custom mechanical soundpacks"
-            android:icon="@drawable/ic_settings_sound" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="Design &amp; Layout"
-        android:key="category_design">
+    <PreferenceCategory android:title="Keyboard" android:key="category_keyboard">
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.AppearanceSettingsFragment"
-            android:title="@string/settings_screen_appearance"
-            android:summary="Themes, Material You dynamic color, and keyboard height"
+            android:title="Appearance"
+            android:summary="Themes, AMOLED black, Material You colours and keyboard height"
             android:icon="@drawable/ic_settings_palette"
             android:key="screen_appearance" />
         <PreferenceScreen
-            android:fragment="nabu.iris.keyboard.latin.settings.PersonalizationSettingsFragment"
-            android:title="Personalization"
-            android:summary="Key shapes, sizing, spacing, and background imagery"
-            android:icon="@drawable/ic_settings_brush"
-            android:key="screen_personalization" />
+            android:fragment="nabu.iris.keyboard.latin.settings.PreferencesSettingsFragment"
+            android:title="Typing"
+            android:summary="Autocapitalisation, key rows, layouts and gestures"
+            android:icon="@drawable/ic_settings_preferences"
+            android:key="screen_preferences" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.LanguagesSettingsFragment"
+            android:title="Languages &amp; layouts"
+            android:summary="Add, remove and configure keyboard languages"
+            android:icon="@drawable/ic_settings_preferences"
+            android:key="screen_languages" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.UtilitySettingsFragment"
+            android:title="Toolbar &amp; optional features"
+            android:summary="Choose which tools appear in the keyboard toolbar"
+            android:icon="@drawable/ic_settings_preferences"
+            android:key="screen_utility" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.GifSettingsFragment"
+            android:title="GIF providers"
+            android:summary="Choose a provider and manage your own API credentials"
+            android:icon="@drawable/ic_settings_info"
+            android:key="screen_gif" />
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.KeyPressSettingsFragment"
+            android:title="Sounds &amp; haptics"
+            android:summary="Keypress feedback, mechanical sounds and long-press timing"
+            android:icon="@drawable/ic_settings_touch"
+            android:key="screen_key_press" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="Intelligence &amp; Utilities"
-        android:key="category_intelligence">
+    <PreferenceCategory android:title="Productivity tools" android:key="category_productivity">
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.ClipboardSettingsFragment"
+            android:title="Clipboard"
+            android:summary="Clipboard history and suggestions"
+            android:icon="@drawable/sym_keyboard_paste"
+            android:key="screen_clipboard" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.AiSettingsFragment"
-            android:title="AI Copilot Studio"
-            android:summary="Ollama, Gemini, custom endpoints, and inline assistance"
+            android:title="AI Copilot"
+            android:summary="Enable the optional AI workspace and configure its provider"
             android:icon="@drawable/ic_ai_copilot"
             android:key="screen_ai" />
         <PreferenceScreen
             android:fragment="nabu.iris.keyboard.latin.settings.TranslationSettingsFragment"
-            android:title="Translation Studio"
-            android:summary="Direct in-keyboard translation and offline ML models"
+            android:title="Translation"
+            android:summary="Configure translation modes and offline language models"
             android:icon="@drawable/ic_translate"
             android:key="screen_translation" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="@string/backup_restore_title"
-        android:key="backup_restore_category">
+    <PreferenceCategory android:title="Advanced settings" android:key="category_advanced">
+        <PreferenceScreen
+            android:fragment="nabu.iris.keyboard.latin.settings.PersonalizationSettingsFragment"
+            android:title="Personalization"
+            android:summary="Key shapes, custom sizing, spacing and backgrounds"
+            android:icon="@drawable/ic_settings_brush"
+            android:key="screen_personalization" />
         <Preference
             android:key="export_settings"
             android:title="@string/export_settings_title"
@@ -89,24 +84,21 @@
             android:icon="@drawable/ic_settings_backup" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="About &amp; Privacy"
-        android:key="category_about">
-        <Preference
-            android:title="@string/about_title"
-            android:summary="Version, project heritage, and developer information"
-            android:icon="@drawable/ic_settings_info"
-            android:key="about" />
+    <PreferenceCategory android:title="Privacy &amp; about" android:key="category_privacy">
         <Preference
             android:title="@string/privacy_policy"
-            android:summary="Zero telemetry, 100% on-device privacy guarantee"
+            android:summary="Privacy and network behaviour"
             android:icon="@drawable/ic_settings_security"
             android:key="privacy_policy" />
         <Preference
+            android:title="@string/about_title"
+            android:summary="Version, project heritage and developer information"
+            android:icon="@drawable/ic_settings_info"
+            android:key="about" />
+        <Preference
             android:title="@string/license"
-            android:summary="Open source license details"
+            android:summary="Open-source license details"
             android:icon="@drawable/ic_settings_policy"
             android:key="license" />
     </PreferenceCategory>
-
 </PreferenceScreen>
