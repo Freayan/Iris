@@ -100,6 +100,17 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     private ClipboardHistoryManager mClipboardHistoryManager;
     private ClipboardBarController mClipboardBarController;
     private android.content.ClipboardManager.OnPrimaryClipChangedListener mClipboardListener;
+    private android.content.SharedPreferences mClipboardPreferences;
+    private boolean mClipboardListenerRegistered;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener mClipboardPreferenceListener =
+            (preferences, key) -> {
+                if (Settings.PREF_UTILITY_SHOW_CLIPBOARD.equals(key)) {
+                    updateClipboardListenerRegistration();
+                    if (mClipboardBarController != null) {
+                        mClipboardBarController.checkAndShowClipboardSuggestion();
+                    }
+                }
+            };
     private boolean mWorkspaceBackKeyHandled;
 
     public final UIHandler mHandler = new UIHandler(this);
@@ -288,8 +299,12 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
                     }
                 }
             };
-            clipboard.addPrimaryClipChangedListener(mClipboardListener);
         }
+
+        mClipboardPreferences =
+                nabu.iris.keyboard.compat.PreferenceManagerCompat.getDeviceSharedPreferences(this);
+        mClipboardPreferences.registerOnSharedPreferenceChangeListener(mClipboardPreferenceListener);
+        updateClipboardListenerRegistration();
 
         // TODO: Resolve mutual dependencies of {@link #loadSettings()} and
         // {@link #resetDictionaryFacilitatorIfNecessary()}.
@@ -299,6 +314,23 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         final IntentFilter filter = new IntentFilter();
         filter.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
         registerReceiver(mRingerModeChangeReceiver, filter);
+    }
+
+    private void updateClipboardListenerRegistration() {
+        if (mClipboardListener == null) return;
+        final android.content.ClipboardManager clipboard =
+                (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+
+        final boolean shouldListen = mClipboardPreferences != null
+                && Settings.readUtilityShowClipboard(mClipboardPreferences);
+        if (shouldListen && !mClipboardListenerRegistered) {
+            clipboard.addPrimaryClipChangedListener(mClipboardListener);
+            mClipboardListenerRegistered = true;
+        } else if (!shouldListen && mClipboardListenerRegistered) {
+            clipboard.removePrimaryClipChangedListener(mClipboardListener);
+            mClipboardListenerRegistered = false;
+        }
     }
 
     private void loadSettings() {
@@ -314,11 +346,15 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     public void onDestroy() {
         mSettings.onDestroy();
         unregisterReceiver(mRingerModeChangeReceiver);
-        if (mClipboardListener != null) {
-            final android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard != null) {
-                clipboard.removePrimaryClipChangedListener(mClipboardListener);
-            }
+        if (mClipboardPreferences != null) {
+            mClipboardPreferences.unregisterOnSharedPreferenceChangeListener(mClipboardPreferenceListener);
+            mClipboardPreferences = null;
+        }
+        if (mClipboardListener != null && mClipboardListenerRegistered) {
+            final android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) clipboard.removePrimaryClipChangedListener(mClipboardListener);
+            mClipboardListenerRegistered = false;
         }
         if (mClipboardBarController != null) {
             mClipboardBarController.onDestroy();

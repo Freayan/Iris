@@ -484,6 +484,8 @@ public final class ClipboardBarController {
     }
 
     public void showEmojiPanel() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readUtilityShowEmoji(prefs)) return;
         ensureEmojiPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
@@ -617,6 +619,8 @@ public final class ClipboardBarController {
      * Tapping the search field switches to a compact search state with the keys available.
      */
     public void showGifPanel() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readUtilityShowGif(prefs)) return;
         ensureGifPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
