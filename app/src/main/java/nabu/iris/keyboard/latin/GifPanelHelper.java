@@ -57,6 +57,7 @@ public final class GifPanelHelper {
     private final ScrollView mGifScrollView;
 
     private final TextView mChipRecent;
+    private final TextView mChipFavorites;
     private final TextView mChipTrending;
     private final TextView mChipLaugh;
     private final TextView mChipLove;
@@ -76,11 +77,13 @@ public final class GifPanelHelper {
     private Runnable mGifSearchRunnable;
     private String mCurrentQuery = "";
     private boolean mCurrentHistoryMode = false;
+    private boolean mCurrentFavoritesMode = false;
     private boolean mIsLoading = false;
     private boolean mHasMore = false;
     private int mCurrentPage = 1;
     private int mRequestGeneration = 0;
     private int mRenderedGifCount = 0;
+    private int mGifColumns = 2;
     private LinearLayout mCurrentGifRow;
 
     private final ViewTreeObserver.OnScrollChangedListener mGifScrollListener = new ViewTreeObserver.OnScrollChangedListener() {
@@ -111,6 +114,7 @@ public final class GifPanelHelper {
         mGifScrollView = inputView.findViewById(R.id.gif_scroll_view);
 
         mChipRecent = inputView.findViewById(R.id.gif_chip_recent);
+        mChipFavorites = inputView.findViewById(R.id.gif_chip_favorites);
         mChipTrending = inputView.findViewById(R.id.gif_chip_trending);
         mChipLaugh = inputView.findViewById(R.id.gif_chip_laugh);
         mChipLove = inputView.findViewById(R.id.gif_chip_love);
@@ -191,7 +195,8 @@ public final class GifPanelHelper {
             });
         }
 
-        if (mChipRecent != null) mChipRecent.setOnClickListener(v -> loadGifs("", true));
+        if (mChipRecent != null) mChipRecent.setOnClickListener(v -> loadGifs("", true, false));
+        if (mChipFavorites != null) mChipFavorites.setOnClickListener(v -> loadGifs("", false, true));
         if (mChipTrending != null) mChipTrending.setOnClickListener(v -> searchCategory(""));
         if (mChipLaugh != null) mChipLaugh.setOnClickListener(v -> searchCategory("laugh"));
         if (mChipLove != null) mChipLove.setOnClickListener(v -> searchCategory("love"));
@@ -221,7 +226,7 @@ public final class GifPanelHelper {
                     prefs.edit().putString(Settings.PREF_GIF_PROVIDER, values[which]).apply();
                     dialog.dismiss();
                     updateProviderUi();
-                    loadGifs(mCurrentQuery, mCurrentHistoryMode);
+                    loadGifs(mCurrentQuery, mCurrentHistoryMode, mCurrentFavoritesMode);
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -312,6 +317,78 @@ public final class GifPanelHelper {
         }
     }
 
+    private List<GifSearchEngine.GifItem> getGifFavorites() {
+        List<GifSearchEngine.GifItem> items = new ArrayList<>();
+        try {
+            SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+            JSONArray array = new JSONArray(prefs.getString("pref_gif_favorites", "[]"));
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject object = array.optJSONObject(i);
+                if (object == null) continue;
+                String provider = object.optString("provider", "giphy");
+                String id = object.optString("id", "");
+                String preview = object.optString("previewUrl", "");
+                String full = object.optString("fullUrl", "");
+                if (id.isEmpty() || preview.isEmpty() || full.isEmpty()) continue;
+                items.add(new GifSearchEngine.GifItem(id, preview, full,
+                        object.optInt("width", 200), object.optInt("height", 150), provider,
+                        "klipy".equalsIgnoreCase(provider)));
+            }
+        } catch (Exception ignored) {
+            // A malformed favourites value is treated as empty.
+        }
+        return items;
+    }
+
+    private void saveGifFavorites(List<GifSearchEngine.GifItem> items) {
+        try {
+            JSONArray array = new JSONArray();
+            for (GifSearchEngine.GifItem item : items) {
+                JSONObject object = new JSONObject();
+                object.put("id", item.id);
+                object.put("previewUrl", item.previewUrl);
+                object.put("fullUrl", item.fullUrl);
+                object.put("width", item.width);
+                object.put("height", item.height);
+                object.put("provider", item.provider);
+                array.put(object);
+            }
+            PreferenceManagerCompat.getDeviceSharedPreferences(mContext).edit()
+                    .putString("pref_gif_favorites", array.toString()).apply();
+        } catch (Exception ignored) {
+            // Favourites are optional; storage errors must not affect typing.
+        }
+    }
+
+    private boolean toggleGifFavorite(GifSearchEngine.GifItem target) {
+        List<GifSearchEngine.GifItem> items = getGifFavorites();
+        boolean exists = false;
+        for (int i = items.size() - 1; i >= 0; i--) {
+            GifSearchEngine.GifItem item = items.get(i);
+            if (item.id.equals(target.id) && item.provider.equals(target.provider)) {
+                items.remove(i);
+                exists = true;
+            }
+        }
+        if (!exists) {
+            items.add(0, target);
+            while (items.size() > 100) items.remove(items.size() - 1);
+        }
+        saveGifFavorites(items);
+        return !exists;
+    }
+
+    private void removeGifFavorite(GifSearchEngine.GifItem target) {
+        List<GifSearchEngine.GifItem> items = getGifFavorites();
+        for (int i = items.size() - 1; i >= 0; i--) {
+            GifSearchEngine.GifItem item = items.get(i);
+            if (item.id.equals(target.id) && item.provider.equals(target.provider)) {
+                items.remove(i);
+            }
+        }
+        saveGifFavorites(items);
+    }
+
     private void removeFromGifHistory(GifSearchEngine.GifItem item) {
         try {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
@@ -396,20 +473,27 @@ public final class GifPanelHelper {
     }
 
     private void loadGifs(final String query) {
-        loadGifs(query, false);
+        loadGifs(query, false, false);
     }
 
     private void loadGifs(final String query, final boolean isHistoryMode) {
+        loadGifs(query, isHistoryMode, false);
+    }
+
+    private void loadGifs(final String query, final boolean isHistoryMode,
+            final boolean isFavoritesMode) {
         if (mGifItemsContainer == null) return;
         if (mGifSearchRunnable != null) mGifSearchHandler.removeCallbacks(mGifSearchRunnable);
 
         mCurrentQuery = query == null ? "" : query;
         mCurrentHistoryMode = isHistoryMode;
+        mCurrentFavoritesMode = isFavoritesMode;
         mCurrentPage = 1;
         mHasMore = false;
         mIsLoading = true;
         mRenderedGifCount = 0;
         mCurrentGifRow = null;
+        mGifColumns = getGifColumnCount();
         final String requestQuery = mCurrentQuery;
         final int requestId = ++mRequestGeneration;
 
@@ -421,6 +505,9 @@ public final class GifPanelHelper {
             final String providerMessage;
             if (isHistoryMode) {
                 results = getGifHistory();
+                providerMessage = null;
+            } else if (isFavoritesMode) {
+                results = getGifFavorites();
                 providerMessage = null;
             } else {
                 SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
@@ -445,23 +532,25 @@ public final class GifPanelHelper {
                         message = providerMessage;
                     } else if (isHistoryMode) {
                         message = "No recently used GIFs yet.";
+                    } else if (isFavoritesMode) {
+                        message = "No favourites yet. Long-press a GIF to save it here.";
                     } else if (requestQuery.trim().isEmpty()) {
                         message = "No trending GIFs are available right now. Tap to retry.";
                     } else {
                         message = "No GIFs found. Check your connection, then tap to retry.";
                     }
                     TextView empty = createStatusView(message);
-                    if (!isHistoryMode && providerMessage == null) {
-                        empty.setOnClickListener(v -> loadGifs(requestQuery, false));
+                    if (!isHistoryMode && !isFavoritesMode && providerMessage == null) {
+                        empty.setOnClickListener(v -> loadGifs(requestQuery, false, false));
                         empty.setClickable(true);
                     }
                     mGifItemsContainer.addView(empty);
                     return;
                 }
 
-                appendGifItems(results, isHistoryMode);
+                appendGifItems(results, isHistoryMode, isFavoritesMode);
                 mCurrentPage = 1;
-                mHasMore = !isHistoryMode && results.size() >= 24;
+                mHasMore = !isHistoryMode && !isFavoritesMode && results.size() >= 24;
                 updateGifVisibilityInScroll();
             });
         }).start();
@@ -478,8 +567,15 @@ public final class GifPanelHelper {
         return status;
     }
 
+    private int getGifColumnCount() {
+        int width = mGifScrollView == null ? 0 : mGifScrollView.getWidth();
+        if (width <= 0) width = mContext.getResources().getDisplayMetrics().widthPixels;
+        int minCellWidth = Math.max(1, mController.dpToPx(150));
+        return Math.max(2, Math.min(4, width / minCellWidth));
+    }
+
     private void loadNextPage() {
-        if (mIsLoading || !mHasMore || mCurrentHistoryMode) return;
+        if (mIsLoading || !mHasMore || mCurrentHistoryMode || mCurrentFavoritesMode) return;
         mIsLoading = true;
         final int requestId = mRequestGeneration;
         final int nextPage = mCurrentPage + 1;
@@ -506,16 +602,17 @@ public final class GifPanelHelper {
                 }
                 mCurrentPage = nextPage;
                 mHasMore = results.size() >= 24;
-                appendGifItems(results, false);
+                appendGifItems(results, false, false);
                 updateGifVisibilityInScroll();
             });
         }).start();
     }
 
-    private void appendGifItems(List<GifSearchEngine.GifItem> results, boolean isHistoryMode) {
+    private void appendGifItems(List<GifSearchEngine.GifItem> results,
+            boolean isHistoryMode, boolean isFavoritesMode) {
         File gifsDir = new File(mContext.getCacheDir(), "gifs");
         for (final GifSearchEngine.GifItem item : results) {
-            if (mRenderedGifCount % 2 == 0) {
+            if (mRenderedGifCount % mGifColumns == 0) {
                 mCurrentGifRow = new LinearLayout(mContext);
                 mCurrentGifRow.setOrientation(LinearLayout.HORIZONTAL);
                 mCurrentGifRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -531,7 +628,7 @@ public final class GifPanelHelper {
             aspect = Math.max(0.5f, Math.min(2.5f, aspect));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     0, mController.dpToPx(110), aspect);
-            if (mRenderedGifCount % 2 == 0) {
+            if (mRenderedGifCount % mGifColumns == 0) {
                 params.setMargins(0, 0, mController.dpToPx(4), 0);
             } else {
                 params.setMargins(mController.dpToPx(4), 0, 0, 0);
@@ -542,24 +639,26 @@ public final class GifPanelHelper {
             String loadPath = (!item.doNotCacheMedia && localFile.exists())
                     ? localFile.getAbsolutePath() : item.previewUrl;
             gifView.loadUrl(loadPath, item.doNotCacheMedia ? null : mGifCache);
-
-            gifView.setOnClickListener(v -> {
-                if (!supportsGifInsertion()) {
-                    Toast.makeText(mContext, "This app does not support direct GIF insertion", Toast.LENGTH_SHORT).show();
-                    return;
+            gifView.setContentDescription("GIF from " + item.provider);
+            gifView.setOnClickListener(v -> shareGif(item));
+            gifView.setOnLongClickListener(v -> {
+                if (isHistoryMode) {
+                    removeFromGifHistory(item);
+                    Toast.makeText(mContext, "Removed from recent GIFs", Toast.LENGTH_SHORT).show();
+                    loadGifs("", true, false);
+                } else if (isFavoritesMode) {
+                    removeGifFavorite(item);
+                    Toast.makeText(mContext, "Removed from favourites", Toast.LENGTH_SHORT).show();
+                    loadGifs("", false, true);
+                } else {
+                    boolean added = toggleGifFavorite(item);
+                    Toast.makeText(mContext,
+                            added ? "Added to favourites" : "Removed from favourites",
+                            Toast.LENGTH_SHORT).show();
                 }
-                Toast.makeText(mContext, "Sending GIF...", Toast.LENGTH_SHORT).show();
-                shareGif(item);
+                return true;
             });
 
-            if (isHistoryMode) {
-                gifView.setOnLongClickListener(v -> {
-                    removeFromGifHistory(item);
-                    Toast.makeText(mContext, "Removed from history", Toast.LENGTH_SHORT).show();
-                    loadGifs("", true);
-                    return true;
-                });
-            }
             if (mCurrentGifRow != null) mCurrentGifRow.addView(gifView);
             mRenderedGifCount++;
         }
@@ -749,6 +848,7 @@ public final class GifPanelHelper {
         }
 
         styleReactionChip(mChipRecent, accentColor, isDark);
+        styleReactionChip(mChipFavorites, accentColor, isDark);
         styleReactionChip(mChipTrending, accentColor, isDark);
         styleReactionChip(mChipLaugh, accentColor, isDark);
         styleReactionChip(mChipLove, accentColor, isDark);

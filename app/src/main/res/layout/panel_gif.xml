@@ -111,6 +111,19 @@
                 android:focusable="true" />
 
             <TextView
+                android:id="@+id/gif_chip_favorites"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:text="★ Favourites"
+                android:textSize="11sp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:layout_marginEnd="6dp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
                 android:id="@+id/gif_chip_trending"
                 android:layout_width="wrap_content"
                 android:layout_height="26dp"
