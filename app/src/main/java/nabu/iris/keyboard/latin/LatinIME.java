@@ -100,6 +100,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     private ClipboardHistoryManager mClipboardHistoryManager;
     private ClipboardBarController mClipboardBarController;
     private android.content.ClipboardManager.OnPrimaryClipChangedListener mClipboardListener;
+    private boolean mWorkspaceBackKeyHandled;
 
     public final UIHandler mHandler = new UIHandler(this);
 
@@ -606,6 +607,25 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mKeyboardSwitcher.requestUpdatingShiftState(getCurrentAutoCapsState(),
                     getCurrentRecapitalizeState());
         }
+    }
+
+    @Override
+    public boolean onKeyDown(final int keyCode, final KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && mClipboardBarController != null
+                && mClipboardBarController.handleBackNavigation()) {
+            mWorkspaceBackKeyHandled = true;
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(final int keyCode, final KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && mWorkspaceBackKeyHandled) {
+            mWorkspaceBackKeyHandled = false;
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
     }
 
     @Override

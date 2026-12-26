@@ -71,8 +71,6 @@ public final class AiSettingsFragment extends SubScreenFragment {
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences prefs, final String key) {
         if (KEY_AI_ENABLED.equals(key)) {
-            boolean enabled = prefs.getBoolean(KEY_AI_ENABLED, true);
-            prefs.edit().putBoolean("pref_utility_show_ai", enabled).apply();
             updateProviderVisibility();
         }
         if (Settings.PREF_AI_PROVIDER.equals(key)) {

@@ -285,7 +285,8 @@ public final class GifPanelHelper {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
             List<GifSearchEngine.GifItem> current = getGifHistory();
             for (int i = 0; i < current.size(); i++) {
-                if (current.get(i).id.equals(item.id)) {
+                if (current.get(i).id.equals(item.id)
+                        && current.get(i).provider.equals(item.provider)) {
                     current.remove(i);
                     break;
                 }
@@ -317,7 +318,8 @@ public final class GifPanelHelper {
             List<GifSearchEngine.GifItem> current = getGifHistory();
             boolean removed = false;
             for (int i = 0; i < current.size(); i++) {
-                if (current.get(i).id.equals(item.id)) {
+                if (current.get(i).id.equals(item.id)
+                        && current.get(i).provider.equals(item.provider)) {
                     current.remove(i);
                     removed = true;
                     break;
@@ -337,11 +339,13 @@ public final class GifPanelHelper {
                 }
                 prefs.edit().putString("pref_gif_history", array.toString()).apply();
                 
-                File cacheDir = mContext.getCacheDir();
-                File gifsDir = new File(cacheDir, "gifs");
-                File gifFile = new File(gifsDir, item.id + ".gif");
-                if (gifFile.exists()) {
-                    gifFile.delete();
+                if (!item.doNotCacheMedia) {
+                    File cacheDir = mContext.getCacheDir();
+                    File gifsDir = new File(cacheDir, "gifs");
+                    File gifFile = new File(gifsDir, item.id + ".gif");
+                    if (gifFile.exists()) {
+                        gifFile.delete();
+                    }
                 }
             }
         } catch (Exception e) {

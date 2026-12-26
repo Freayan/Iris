@@ -566,6 +566,53 @@ public final class ClipboardBarController {
     }
 
     /**
+     * Back navigation is state-based: first leave an active search/edit state, then
+     * close the current workspace. This keeps the IME open while the user browses.
+     */
+    public boolean handleBackNavigation() {
+        if (mGifPanel != null && mGifPanel.getVisibility() == View.VISIBLE && mGifSearchMode) {
+            mGifSearchMode = false;
+            if (mKeyboardView != null) mKeyboardView.setVisibility(View.GONE);
+            setWorkspaceHeight(mGifPanel, getKeyboardWorkspaceHeight());
+            setActiveInput(null);
+            triggerLayoutRequest();
+            return true;
+        }
+        if (mClipboardPanel != null && mClipboardPanel.getVisibility() == View.VISIBLE && mClipboardSearchMode) {
+            mClipboardSearchMode = false;
+            if (mKeyboardView != null) mKeyboardView.setVisibility(View.GONE);
+            setWorkspaceHeight(mClipboardPanel, getKeyboardWorkspaceHeight());
+            setActiveInput(null);
+            triggerLayoutRequest();
+            return true;
+        }
+        if ((mAiPanel != null && mAiPanel.getVisibility() == View.VISIBLE && mAiSearchMode)
+                || (mAiSettingsPanel != null && mAiSettingsPanel.getVisibility() == View.VISIBLE && mAiSearchMode)) {
+            mAiSearchMode = false;
+            if (mKeyboardView != null) mKeyboardView.setVisibility(View.GONE);
+            View workspace = mAiPanel != null && mAiPanel.getVisibility() == View.VISIBLE
+                    ? mAiPanel : mAiSettingsPanel;
+            setWorkspaceHeight(workspace, getKeyboardWorkspaceHeight());
+            setActiveInput(null);
+            triggerLayoutRequest();
+            return true;
+        }
+        if (mTranslatePanel != null && mTranslatePanel.getVisibility() == View.VISIBLE && mTranslateSearchMode) {
+            mTranslateSearchMode = false;
+            if (mKeyboardView != null) mKeyboardView.setVisibility(View.GONE);
+            setWorkspaceHeight(mTranslatePanel, getKeyboardWorkspaceHeight());
+            setActiveInput(null);
+            triggerLayoutRequest();
+            return true;
+        }
+        if (isKeyboardReplacingPanelOpen()) {
+            showKeyboard();
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Opens GIF browsing as a replacement for the normal keyboard and utility toolbar.
      * Tapping the search field switches to a compact search state with the keys available.
      */
