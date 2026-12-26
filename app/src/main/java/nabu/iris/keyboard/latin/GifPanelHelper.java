@@ -693,8 +693,7 @@ public final class GifPanelHelper {
         if (item.doNotCacheMedia) {
             try {
                 android.net.Uri remoteUri = GifProvider.registerRemoteGifUrl(item.fullUrl);
-                commitGifUri(remoteUri);
-                addToGifHistory(item);
+                if (commitGifUri(remoteUri, item.fullUrl)) addToGifHistory(item);
             } catch (Exception e) {
                 Toast.makeText(mContext, "Unable to share this GIF right now.", Toast.LENGTH_SHORT).show();
             }
@@ -712,8 +711,7 @@ public final class GifPanelHelper {
                 
                 if (gifFile.exists()) {
                     mGifSearchHandler.post(() -> {
-                        commitGifFile(gifFile);
-                        addToGifHistory(item);
+                        if (commitGifFile(gifFile, item.fullUrl)) addToGifHistory(item);
                     });
                     return;
                 }
@@ -736,8 +734,7 @@ public final class GifPanelHelper {
                     out.close();
                     
                     mGifSearchHandler.post(() -> {
-                        commitGifFile(gifFile);
-                        addToGifHistory(item);
+                        if (commitGifFile(gifFile, item.fullUrl)) addToGifHistory(item);
                     });
                 } else {
                     mGifSearchHandler.post(() -> 
@@ -746,50 +743,55 @@ public final class GifPanelHelper {
                 }
             } catch (Exception e) {
                 mGifSearchHandler.post(() -> 
-                    Toast.makeText(mContext, "Error sharing GIF: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(mContext, "Unable to download this GIF. Check your connection and retry.", Toast.LENGTH_SHORT).show()
                 );
             }
         }).start();
     }
 
-    private void commitGifFile(File file) {
+    private boolean commitGifFile(File file, String fallbackUrl) {
         android.net.Uri contentUri = android.net.Uri.parse(
                 "content://nabu.iris.keyboard.gifprovider/" + file.getName());
-        commitGifUri(contentUri);
+        return commitGifUri(contentUri, fallbackUrl);
     }
 
-    private void commitGifUri(android.net.Uri contentUri) {
-        if (!(mContext instanceof LatinIME)) return;
+    /**
+     * Prefer Android rich-content insertion. If the receiving editor rejects image/gif,
+     * insert the original provider URL as a plain-text fallback instead.
+     */
+    private boolean commitGifUri(android.net.Uri contentUri, String fallbackUrl) {
+        if (!(mContext instanceof LatinIME)) return false;
         LatinIME ime = (LatinIME) mContext;
-        InputConnection conn = ime.getCurrentInputConnection();
+        InputConnection connection = ime.getCurrentInputConnection();
         android.view.inputmethod.EditorInfo editorInfo = ime.getCurrentInputEditorInfo();
-        
-        if (conn == null || editorInfo == null) return;
-        
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-            if (!supportsGifInsertion()) {
-                Toast.makeText(mContext, "App does not support GIF insertion", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            
-            android.view.inputmethod.InputContentInfo contentInfo = new android.view.inputmethod.InputContentInfo(
-                contentUri,
-                new android.content.ClipDescription("GIF", new String[]{"image/gif"}),
-                null
-            );
-            
+        if (connection == null || editorInfo == null) return false;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1 && supportsGifInsertion()) {
+            android.view.inputmethod.InputContentInfo contentInfo =
+                    new android.view.inputmethod.InputContentInfo(
+                            contentUri,
+                            new android.content.ClipDescription("GIF", new String[]{"image/gif"}),
+                            null);
             try {
-                conn.commitContent(
-                    contentInfo,
-                    InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-                    null
-                );
-            } catch (Exception e) {
-                Toast.makeText(mContext, "Failed to insert GIF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                if (connection.commitContent(
+                        contentInfo,
+                        InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+                        null)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+                // Fall through to a URL when the editor refuses rich content.
             }
-        } else {
-            Toast.makeText(mContext, "GIF insertion requires Android 7.1.1+", Toast.LENGTH_SHORT).show();
         }
+
+        boolean insertedLink = fallbackUrl != null && !fallbackUrl.trim().isEmpty()
+                && connection.commitText(fallbackUrl, 1);
+        Toast.makeText(mContext,
+                insertedLink
+                        ? "This app cannot insert GIFs inline, so a GIF link was inserted."
+                        : "This app does not support GIF insertion.",
+                Toast.LENGTH_SHORT).show();
+        return insertedLink;
     }
 
     public void onDestroy() {
