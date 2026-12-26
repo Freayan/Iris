@@ -560,8 +560,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     }
 
     public static boolean readUtilityShowEmoji(final SharedPreferences prefs) {
-        return prefs.getBoolean(PREF_UTILITY_SHOW_EMOJI,
-                prefs.getBoolean(PREF_SHOW_EMOJI_KEY, true));
+        return prefs.getBoolean(PREF_UTILITY_SHOW_EMOJI, true);
     }
 
     public static boolean readUtilityShowSettings(final SharedPreferences prefs) {
