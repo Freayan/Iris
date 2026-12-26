@@ -65,7 +65,7 @@ public final class GifView extends View {
             return;
         }
 
-        byte[] cached = cache.get(url);
+        byte[] cached = cache != null ? cache.get(url) : null;
         if (cached != null) {
             setGifBytes(cached);
             return;
@@ -112,7 +112,7 @@ public final class GifView extends View {
                     }
                 }
                 
-                cache.put(url, data);
+                if (cache != null) cache.put(url, data);
                 post(() -> {
                     if (url.equals(mUrl) && isAttachedToWindow() && !mIsPaused) {
                         setGifBytes(data);
@@ -194,7 +194,7 @@ public final class GifView extends View {
             if (mMovie != null) {
                 mMovieStart = 0;
                 invalidate();
-            } else if (mUrl != null && mCache != null) {
+            } else if (mUrl != null) {
                 loadUrl(mUrl, mCache);
             }
         }
