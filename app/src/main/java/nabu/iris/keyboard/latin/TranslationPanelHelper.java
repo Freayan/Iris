@@ -49,6 +49,7 @@ public final class TranslationPanelHelper {
     private final Context mContext;
 
     private final LinearLayout mTranslatePanel;
+    private final ImageView mTranslateBackBtn;
     private final TextView mTranslateSourceBtn;
     private final ImageView mTranslateArrow;
     private final TextView mTranslateTargetBtn;
@@ -93,6 +94,7 @@ public final class TranslationPanelHelper {
         mContext = controller.getContext();
 
         mTranslatePanel = inputView.findViewById(R.id.translate_panel);
+        mTranslateBackBtn = inputView.findViewById(R.id.translate_back_btn);
         mTranslateSourceBtn = inputView.findViewById(R.id.translate_source_btn);
         mTranslateArrow = inputView.findViewById(R.id.translate_arrow);
         mTranslateTargetBtn = inputView.findViewById(R.id.translate_target_btn);
@@ -107,6 +109,9 @@ public final class TranslationPanelHelper {
         mTranslateProgressBar = inputView.findViewById(R.id.translate_progress_bar);
         mTranslateDownloadLabel = inputView.findViewById(R.id.translate_download_label);
 
+        if (mTranslateBackBtn != null) {
+            mTranslateBackBtn.setOnClickListener(v -> mController.showKeyboard());
+        }
         if (mTranslateArrow != null) {
             mTranslateArrow.setOnClickListener(v -> swapLanguages());
         }
@@ -149,9 +154,6 @@ public final class TranslationPanelHelper {
             }
             updateTranslateModeButton();
             updateInputContainerFocus();
-
-            mController.setActiveInput(mTranslateInput);
-            triggerTranslation();
         }
     }
 
@@ -681,6 +683,9 @@ public final class TranslationPanelHelper {
     }
 
     public void applyTheming(int accentColor, boolean isDark, int textColor, int hintColor) {
+        if (mTranslateBackBtn != null) {
+            mTranslateBackBtn.setColorFilter(isDark ? Color.WHITE : 0xFF1D1B20);
+        }
         if (mTranslatePanel != null) {
             mTranslatePanel.setBackgroundColor(mController.getKeyboardBackgroundColor());
         }

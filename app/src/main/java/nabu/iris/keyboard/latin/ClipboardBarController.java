@@ -82,6 +82,8 @@ public final class ClipboardBarController {
     private EditText mActiveInput = null;
     private boolean mGifSearchMode = false;
     private boolean mClipboardSearchMode = false;
+    private boolean mAiSearchMode = false;
+    private boolean mTranslateSearchMode = false;
 
     public interface OnItemClickListener {
         void onItemClick(String text);
@@ -365,6 +367,8 @@ public final class ClipboardBarController {
     public void showKeyboard() {
         mGifSearchMode = false;
         mClipboardSearchMode = false;
+        mAiSearchMode = false;
+        mTranslateSearchMode = false;
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         applyTheming();
         if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
@@ -422,47 +426,58 @@ public final class ClipboardBarController {
     }
 
     public void showAiCopilot() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readAiEnabled(prefs) || !Settings.readUtilityShowAi(prefs)) return;
         ensureAiPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
         if (mAiPanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
-            syncWorkspaceHeights(mAiPanel);
+            mAiSearchMode = false;
 
-            mKeyboardView.setVisibility(View.VISIBLE);
+            mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mClipboardPanel != null) mClipboardPanel.setVisibility(View.GONE);
             if (mAiSettingsPanel != null) mAiSettingsPanel.setVisibility(View.GONE);
             if (mEmojiPanel != null) mEmojiPanel.setVisibility(View.GONE);
             if (mGifPanelHelper != null) mGifPanelHelper.hideGifPanel();
+            if (mTranslatePanel != null) mTranslatePanel.setVisibility(View.GONE);
             mAiPanel.setVisibility(View.VISIBLE);
+            setWorkspaceHeight(mAiPanel, fullPanelHeight);
 
-            if (mAiPanelHelper != null) {
-                setActiveInput(mAiPanelHelper.getAiPromptInput());
-            }
+            setActiveInput(null);
             highlightToolbarTab("ai");
             triggerLayoutRequest();
         }
     }
 
     public void showAiSettings() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!Settings.readAiEnabled(prefs) || !Settings.readUtilityShowAi(prefs)) return;
         ensureAiSettingsPanel();
         if (mTranslationPanelHelper != null) mTranslationPanelHelper.hideTranslatePanel();
         hideClipboardSuggestion();
         if (mAiSettingsPanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
-            syncWorkspaceHeights(mAiSettingsPanel);
+            mAiSearchMode = false;
 
-            mKeyboardView.setVisibility(View.VISIBLE);
+            mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mClipboardPanel != null) mClipboardPanel.setVisibility(View.GONE);
             if (mAiPanel != null) mAiPanel.setVisibility(View.GONE);
             if (mEmojiPanel != null) mEmojiPanel.setVisibility(View.GONE);
             if (mGifPanelHelper != null) mGifPanelHelper.hideGifPanel();
+            if (mTranslatePanel != null) mTranslatePanel.setVisibility(View.GONE);
             mAiSettingsPanel.setVisibility(View.VISIBLE);
+            setWorkspaceHeight(mAiSettingsPanel, fullPanelHeight);
 
             if (mAiSettingsHelper != null) {
                 mAiSettingsHelper.showAiSettings();
             }
 
+            setActiveInput(null);
             highlightToolbarTab("ai");
             triggerLayoutRequest();
         }
@@ -496,24 +511,57 @@ public final class ClipboardBarController {
     }
 
     public void showTranslatePanel() {
+        SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
+        if (!prefs.getBoolean("pref_utility_show_translate", true)) return;
         ensureTranslatePanel();
         hideClipboardSuggestion();
         if (mTranslatePanel != null && mKeyboardView != null) {
+            final int fullPanelHeight = getKeyboardWorkspaceHeight();
             applyTheming();
-            syncWorkspaceHeights(mTranslatePanel);
+            mTranslateSearchMode = false;
 
-            mKeyboardView.setVisibility(View.VISIBLE);
+            mKeyboardView.setVisibility(View.GONE);
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
             if (mClipboardPanel != null) mClipboardPanel.setVisibility(View.GONE);
             if (mAiPanel != null) mAiPanel.setVisibility(View.GONE);
             if (mAiSettingsPanel != null) mAiSettingsPanel.setVisibility(View.GONE);
             if (mEmojiPanel != null) mEmojiPanel.setVisibility(View.GONE);
             if (mGifPanelHelper != null) mGifPanelHelper.hideGifPanel();
-            
+            mTranslatePanel.setVisibility(View.VISIBLE);
+            setWorkspaceHeight(mTranslatePanel, fullPanelHeight);
+
             if (mTranslationPanelHelper != null) {
                 mTranslationPanelHelper.showTranslatePanel();
             }
+            setActiveInput(null);
             highlightToolbarTab("translate");
             triggerLayoutRequest();
+        }
+    }
+
+    /** Show the typing keys only while editing a field inside a workspace. */
+    public void showWorkspaceInputMode(EditText input) {
+        if (input == null) return;
+        View activeWorkspace = null;
+        if (mAiPanel != null && mAiPanel.getVisibility() == View.VISIBLE) {
+            mAiSearchMode = true;
+            activeWorkspace = mAiPanel;
+        } else if (mAiSettingsPanel != null && mAiSettingsPanel.getVisibility() == View.VISIBLE) {
+            mAiSearchMode = true;
+            activeWorkspace = mAiSettingsPanel;
+        } else if (mTranslatePanel != null && mTranslatePanel.getVisibility() == View.VISIBLE) {
+            mTranslateSearchMode = true;
+            activeWorkspace = mTranslatePanel;
+        }
+
+        if (activeWorkspace != null) {
+            if (mUtilityToolbar != null) mUtilityToolbar.setVisibility(View.GONE);
+            if (mKeyboardView != null) mKeyboardView.setVisibility(View.VISIBLE);
+            setWorkspaceHeight(activeWorkspace, dpToPx(175));
+            setActiveInput(input);
+            triggerLayoutRequest();
+        } else {
+            setActiveInput(input);
         }
     }
 
@@ -630,7 +678,10 @@ public final class ClipboardBarController {
     public boolean isKeyboardReplacingPanelOpen() {
         return (mClipboardPanel != null && mClipboardPanel.getVisibility() == View.VISIBLE && !mClipboardSearchMode)
             || (mEmojiPanel != null && mEmojiPanel.getVisibility() == View.VISIBLE)
-            || (mGifPanel != null && mGifPanel.getVisibility() == View.VISIBLE && !mGifSearchMode);
+            || (mGifPanel != null && mGifPanel.getVisibility() == View.VISIBLE && !mGifSearchMode)
+            || (mAiPanel != null && mAiPanel.getVisibility() == View.VISIBLE && !mAiSearchMode)
+            || (mAiSettingsPanel != null && mAiSettingsPanel.getVisibility() == View.VISIBLE && !mAiSearchMode)
+            || (mTranslatePanel != null && mTranslatePanel.getVisibility() == View.VISIBLE && !mTranslateSearchMode);
     }
 
     public boolean isShown() {
@@ -1121,7 +1172,7 @@ public final class ClipboardBarController {
         et.setShowSoftInputOnFocus(false);
         et.setCursorVisible(true);
         et.setBackground(null);
-        et.setOnClickListener(v -> setActiveInput(et));
+        et.setOnClickListener(v -> showWorkspaceInputMode(et));
         et.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 setActiveInput(et);

@@ -21,6 +21,17 @@
         android:gravity="center_vertical"
         android:layout_marginBottom="6dp">
 
+        <ImageView
+            android:id="@+id/translate_back_btn"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_arrow_back"
+            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Back to keyboard" />
+
         <TextView
             android:id="@+id/translate_source_btn"
             android:layout_width="wrap_content"

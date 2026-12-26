@@ -39,6 +39,7 @@ public final class AiPanelHelper {
     private final LinearLayout mAiChatLog;
     
     private final TextView mAiTitleText;
+    private final ImageView mAiBackBtn;
     private final LinearLayout mAiInputBar;
     private final TextView mAiActionCopy;
     private final TextView mAiActionInsert;
@@ -62,6 +63,7 @@ public final class AiPanelHelper {
 
         mAiPanel = inputView.findViewById(R.id.ai_panel);
         mAiTitleText = inputView.findViewById(R.id.ai_title_text);
+        mAiBackBtn = inputView.findViewById(R.id.ai_back_btn);
         mAiInputBar = inputView.findViewById(R.id.ai_input_bar);
         mAiConsoleScroll = inputView.findViewById(R.id.ai_console_scroll);
         mAiChatLog = inputView.findViewById(R.id.ai_chat_log);
@@ -80,7 +82,10 @@ public final class AiPanelHelper {
         mAiClearBtn = inputView.findViewById(R.id.ai_clear_btn);
 
         mController.configureSimulatedInput(mAiPromptInput);
-        
+        if (mAiBackBtn != null) {
+            mAiBackBtn.setOnClickListener(v -> mController.showKeyboard());
+        }
+
         setupAiActions();
         clearChat();
     }
@@ -635,6 +640,10 @@ public final class AiPanelHelper {
         mController.styleToolChip(mAiToolFix, accentColor, isDark);
 
         updateInputContainerFocus();
+
+        if (mAiBackBtn != null) {
+            mAiBackBtn.setColorFilter(isDark ? Color.WHITE : 0xFF1D1B20);
+        }
 
         if (mAiPromptInput != null) {
             mAiPromptInput.setBackground(null);
