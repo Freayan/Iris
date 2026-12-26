@@ -82,6 +82,9 @@ public final class TranslationSettingsFragment extends SubScreenFragment {
 
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences prefs, final String key) {
+        if (KEY_SHORTCUT_TOGGLE.equals(key)) {
+            nabu.iris.keyboard.keyboard.KeyboardLayoutSet.onKeyboardThemeChanged();
+        }
         updateAllSummaries();
     }
 
