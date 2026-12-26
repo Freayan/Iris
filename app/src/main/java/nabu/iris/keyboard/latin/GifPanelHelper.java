@@ -275,7 +275,7 @@ public final class GifPanelHelper {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
                 String itemProvider = obj.optString("provider", "giphy");
-                if (!itemProvider.equalsIgnoreCase(selectedProvider)) continue;
+                if (selectedProvider != null && !itemProvider.equalsIgnoreCase(selectedProvider)) continue;
                 list.add(new GifSearchEngine.GifItem(
                     obj.getString("id"),
                     obj.getString("previewUrl"),
@@ -295,7 +295,7 @@ public final class GifPanelHelper {
     private void addToGifHistory(GifSearchEngine.GifItem item) {
         try {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
-            List<GifSearchEngine.GifItem> current = getGifHistory();
+            List<GifSearchEngine.GifItem> current = getGifHistory(null);
             for (int i = 0; i < current.size(); i++) {
                 if (current.get(i).id.equals(item.id)
                         && current.get(i).provider.equals(item.provider)) {
@@ -333,7 +333,7 @@ public final class GifPanelHelper {
                 JSONObject object = array.optJSONObject(i);
                 if (object == null) continue;
                 String provider = object.optString("provider", "giphy");
-                if (!provider.equalsIgnoreCase(selectedProvider)) continue;
+                if (selectedProvider != null && !provider.equalsIgnoreCase(selectedProvider)) continue;
                 String id = object.optString("id", "");
                 String preview = object.optString("previewUrl", "");
                 String full = object.optString("fullUrl", "");
@@ -369,7 +369,7 @@ public final class GifPanelHelper {
     }
 
     private boolean toggleGifFavorite(GifSearchEngine.GifItem target) {
-        List<GifSearchEngine.GifItem> items = getGifFavorites();
+        List<GifSearchEngine.GifItem> items = getGifFavorites(null);
         boolean exists = false;
         for (int i = items.size() - 1; i >= 0; i--) {
             GifSearchEngine.GifItem item = items.get(i);
@@ -387,7 +387,7 @@ public final class GifPanelHelper {
     }
 
     private void removeGifFavorite(GifSearchEngine.GifItem target) {
-        List<GifSearchEngine.GifItem> items = getGifFavorites();
+        List<GifSearchEngine.GifItem> items = getGifFavorites(null);
         for (int i = items.size() - 1; i >= 0; i--) {
             GifSearchEngine.GifItem item = items.get(i);
             if (item.id.equals(target.id) && item.provider.equals(target.provider)) {
@@ -400,7 +400,7 @@ public final class GifPanelHelper {
     private void removeFromGifHistory(GifSearchEngine.GifItem item) {
         try {
             SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
-            List<GifSearchEngine.GifItem> current = getGifHistory();
+            List<GifSearchEngine.GifItem> current = getGifHistory(null);
             boolean removed = false;
             for (int i = 0; i < current.size(); i++) {
                 if (current.get(i).id.equals(item.id)
