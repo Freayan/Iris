@@ -48,47 +48,14 @@ public final class PreferencesSettingsFragment extends SubScreenFragment {
             removePreference(Settings.PREF_USE_ON_SCREEN);
         }
 
-        setupUtilityBackgroundColorSettings();
-    }
-
-    private void setupUtilityBackgroundColorSettings() {
-        final ColorDialogPreference pref = (ColorDialogPreference)findPreference(
-                Settings.PREF_UTILITY_BACKGROUND_COLOR);
-        if (pref == null) {
-            return;
-        }
-        final SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
-        pref.setInterface(new ColorDialogPreference.ValueProxy() {
-            @Override
-            public void writeValue(final int value, final String key) {
-                prefs.edit().putInt(key, value).apply();
-            }
-
-            @Override
-            public int readValue(final String key) {
-                int defaultColor = Settings.readKeyboardColor(prefs, getActivity());
-                return prefs.getInt(key, defaultColor);
-            }
-
-            @Override
-            public void writeDefaultValue(final String key) {
-                prefs.edit().remove(key).apply();
-            }
-        });
     }
 
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences prefs, final String key) {
-        if (key.equals(Settings.PREF_SHOW_SPECIAL_CHARS) ||
-                key.equals(Settings.PREF_SHOW_NUMBER_ROW) ||
-                key.equals(Settings.PREF_EMOJI_LIST) ||
-                key.equals(Settings.PREF_UTILITY_SHOW_KEYS) ||
-                key.equals(Settings.PREF_UTILITY_SHOW_CLIPBOARD) ||
-                key.equals(Settings.PREF_UTILITY_SHOW_AI) ||
-                key.equals(Settings.PREF_SHOW_EMOJI_KEY) ||
-                key.equals(Settings.PREF_UTILITY_SHOW_SETTINGS) ||
-                key.equals(Settings.PREF_UTILITY_BUTTON_ORDER) ||
-                key.equals(Settings.PREF_UTILITY_BACKGROUND_COLOR)) {
+        if (key == null) return;
+        if (key.equals(Settings.PREF_SHOW_SPECIAL_CHARS)
+                || key.equals(Settings.PREF_SHOW_NUMBER_ROW)
+                || key.equals(Settings.PREF_SHOW_EMOJI_KEY)) {
             KeyboardLayoutSet.onKeyboardThemeChanged();
         }
     }

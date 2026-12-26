@@ -27,7 +27,7 @@ public final class TranslationSettingsFragment extends SubScreenFragment {
     private static final String KEY_CUSTOM_PROMPT = "pref_translate_custom_prompt";
     private static final String KEY_AI_PROVIDER = "pref_translate_ai_provider";
     private static final String KEY_TRANSLATE_MODE = "pref_translate_mode";
-    private static final String KEY_SHORTCUT_TOGGLE = "pref_utility_show_translate";
+    private static final String KEY_SHORTCUT_TOGGLE = Settings.PREF_UTILITY_SHOW_TRANSLATE;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 

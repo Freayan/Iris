@@ -512,7 +512,7 @@ public final class ClipboardBarController {
 
     public void showTranslatePanel() {
         SharedPreferences prefs = PreferenceManagerCompat.getDeviceSharedPreferences(mContext);
-        if (!prefs.getBoolean("pref_utility_show_translate", true)) return;
+        if (!Settings.readUtilityShowTranslate(prefs)) return;
         ensureTranslatePanel();
         hideClipboardSuggestion();
         if (mTranslatePanel != null && mKeyboardView != null) {
@@ -852,8 +852,8 @@ public final class ClipboardBarController {
         boolean showKeys = prefs.getBoolean("pref_utility_show_keys", true);
         boolean showClipboard = prefs.getBoolean("pref_utility_show_clipboard", true);
         boolean showAi = prefs.getBoolean("pref_ai_enabled", true) && prefs.getBoolean("pref_utility_show_ai", true);
-        boolean showGif = prefs.getBoolean("pref_utility_show_gif", true);
-        boolean showTranslate = prefs.getBoolean("pref_utility_show_translate", true);
+        boolean showGif = Settings.readUtilityShowGif(prefs);
+        boolean showTranslate = Settings.readUtilityShowTranslate(prefs);
         boolean showEmoji = Settings.readUtilityShowEmoji(prefs);
         boolean showSettings = prefs.getBoolean("pref_utility_show_settings", true);
 

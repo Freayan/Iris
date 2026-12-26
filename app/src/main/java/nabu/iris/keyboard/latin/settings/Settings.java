@@ -89,6 +89,7 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
     public static final String PREF_UTILITY_SHOW_KEYS = "pref_utility_show_keys";
     public static final String PREF_UTILITY_SHOW_CLIPBOARD = "pref_utility_show_clipboard";
     public static final String PREF_UTILITY_SHOW_AI = "pref_utility_show_ai";
+    public static final String PREF_UTILITY_SHOW_TRANSLATE = "pref_utility_show_translate";
     public static final String PREF_UTILITY_SHOW_EMOJI = "pref_utility_show_emoji";
     public static final String PREF_UTILITY_SHOW_SETTINGS = "pref_utility_show_settings";
     public static final String PREF_UTILITY_BUTTON_ORDER = "pref_utility_button_order";
@@ -192,6 +193,8 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
                     case PREF_UTILITY_SHOW_KEYS:
                     case PREF_UTILITY_SHOW_CLIPBOARD:
                     case PREF_UTILITY_SHOW_AI:
+                    case PREF_UTILITY_SHOW_GIF:
+                    case PREF_UTILITY_SHOW_TRANSLATE:
                     case PREF_UTILITY_SHOW_EMOJI:
                     case PREF_UTILITY_SHOW_SETTINGS:
                         Log.i(TAG, "Loading restriction: " + key + "=" + appRestrictions.getBoolean(key));
@@ -550,6 +553,10 @@ public final class Settings extends BroadcastReceiver implements SharedPreferenc
 
     public static boolean readUtilityShowAi(final SharedPreferences prefs) {
         return prefs.getBoolean(PREF_UTILITY_SHOW_AI, true);
+    }
+
+    public static boolean readUtilityShowTranslate(final SharedPreferences prefs) {
+        return prefs.getBoolean(PREF_UTILITY_SHOW_TRANSLATE, true);
     }
 
     public static boolean readUtilityShowEmoji(final SharedPreferences prefs) {

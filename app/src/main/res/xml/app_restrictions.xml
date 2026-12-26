@@ -25,13 +25,48 @@
         android:restrictionType="bool"
         android:defaultValue="true" />
     <restriction
+        android:key="pref_show_emoji_key"
+        android:title="Show emoji key"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
         android:key="pref_show_language_switch_key"
         android:title="@string/show_language_switch_key"
         android:restrictionType="bool"
         android:defaultValue="true" />
     <restriction
+        android:key="pref_utility_show_keys"
+        android:title="Show keyboard shortcut"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
+        android:key="pref_utility_show_clipboard"
+        android:title="Enable clipboard manager"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
+        android:key="pref_utility_show_ai"
+        android:title="Show AI Copilot shortcut"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
+        android:key="pref_utility_show_gif"
+        android:title="Enable GIF search"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
+        android:key="pref_utility_show_translate"
+        android:title="Show translation shortcut"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
         android:key="pref_utility_show_emoji"
         android:title="Show emoji browser shortcut"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+    <restriction
+        android:key="pref_utility_show_settings"
+        android:title="Show settings shortcut"
         android:restrictionType="bool"
         android:defaultValue="true" />
     <restriction
